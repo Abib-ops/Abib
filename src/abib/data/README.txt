@@ -12,16 +12,27 @@ Abib is on GitHub, https://github.com/Abib-ops/Abib/releases
 
 Abib v417.58
 
-- Maintenance: Type-checking clean-up in the Other Works setup and window
-  close handling. Widgets are configured through local variables before being
-  stored, and redundant "is not None" assertions were removed.
+- Maintenance: Type-checking clean-ups across the application. Redundant
+  checks that could never fail were removed from the main window, navigation,
+  results window manager, Gill commentary window, text reader and Find dialog.
+  Optional timers and Qt widget state are now handled with explicit types;
+  application behaviour is unchanged.
+- Fix: The Bookmarks window now handles having no current item, including when
+  it first opens with an empty list.
+- Tools: Simplified Matthew Henry index validation and clarified the optional
+  fontTools imports used by the italic-font builder.
+- Tests: Removed redundant inspection suppressions.
+- Packaging: Quoted the winget package versions and corrected the 417.54
+  ProductCode to match the installer's uninstall key.
+- Repository: Added .mailmap entries so commits show the corrected author name.
 - Dependencies: The lockfile refreshes PySide6 Essentials and shiboken6 6.12.1,
   certifi, charset-normalizer, coverage, idna, librt, packaging and Ruff.
 - Package, lockfile, help text and Windows installer version information was
   updated to v417.58.
 
-This is a maintenance release with no new user-facing features. It includes
-type-checking clean-ups and refreshed dependencies.
+This is a maintenance release with no new user-facing features. It improves
+type-checking and handling of empty bookmark lists, updates supporting tools
+and winget metadata, and refreshes dependencies.
 
 Abib v417.57
 
