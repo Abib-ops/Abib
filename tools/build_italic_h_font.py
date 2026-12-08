@@ -20,8 +20,14 @@ Usage (fontTools is only needed to build the font, not to run Abib):
 import sys
 from pathlib import Path
 
+# fontTools is installed only for this script (see Usage above), not in the project venv.
+# noinspection PyPackageRequirements,PyUnresolvedReferences
 from fontTools import subset
+
+# noinspection PyPackageRequirements,PyUnresolvedReferences
 from fontTools.ttLib import TTFont
+
+# noinspection PyPackageRequirements,PyUnresolvedReferences,PyProtectedMember
 from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
 
 FAMILY = "Abib Italic h"

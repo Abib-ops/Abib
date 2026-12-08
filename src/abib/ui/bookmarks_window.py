@@ -79,7 +79,7 @@ class BookmarksWindow(QWidget):
     def refresh(self, selected_position: int | None = None) -> None:
         """Reload bookmarks and keep the requested or current selection."""
         if selected_position is None:
-            current = self.bookmark_list.currentItem()
+            current = self._current_item()
             if current is not None:
                 value = current.data(Qt.ItemDataRole.UserRole)
                 selected_position = value if isinstance(value, int) else None
@@ -93,7 +93,7 @@ class BookmarksWindow(QWidget):
             if bookmark.position == selected_position:
                 self.bookmark_list.setCurrentItem(item)
 
-        if self.bookmark_list.currentItem() is None and self.bookmark_list.count():
+        if self._current_item() is None and self.bookmark_list.count():
             self.bookmark_list.setCurrentRow(0)
         self._selection_changed()
 
@@ -116,8 +116,17 @@ class BookmarksWindow(QWidget):
         reference = cls._reference(bookmark.position)
         return f"{reference}\n{bookmark.note}" if bookmark.note else reference
 
+    def _current_item(self) -> QListWidgetItem | None:
+        """Return the current list item, or None when no row is current.
+
+        PySide6 types currentItem() as never returning None, but Qt returns
+        None for an empty list or when nothing is selected.
+        """
+        item: QListWidgetItem | None = self.bookmark_list.currentItem()
+        return item
+
     def _selected_position(self) -> int | None:
-        item = self.bookmark_list.currentItem()
+        item = self._current_item()
         if item is None:
             return None
         position = item.data(Qt.ItemDataRole.UserRole)

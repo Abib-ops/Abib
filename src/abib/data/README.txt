@@ -10,6 +10,19 @@ ABIB README:
 
 Abib is on GitHub, https://github.com/Abib-ops/Abib/releases
 
+Abib v417.58
+
+- Maintenance: Type-checking clean-up in the Other Works setup and window
+  close handling. Widgets are configured through local variables before being
+  stored, and redundant "is not None" assertions were removed.
+- Dependencies: The lockfile refreshes PySide6 Essentials and shiboken6 6.12.1,
+  certifi, charset-normalizer, coverage, idna, librt, packaging and Ruff.
+- Package, lockfile, help text and Windows installer version information was
+  updated to v417.58.
+
+This is a maintenance release with no new user-facing features. It includes
+type-checking clean-ups and refreshed dependencies.
+
 Abib v417.57
 
 - Fix: Concordance window restoration. When the window is minimised and then

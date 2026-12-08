@@ -462,7 +462,7 @@ class ContentSyncWorker(QObject):
     """Runs :func:`sync_content` off the UI thread.
 
     Emits :pyattr:`progress` as ``(done, total)`` title counts (companions are
-    never counted) during the download, and :pyattr:`finished` with the summary
+    never counted) during the download. :pyattr:`finished` with the summary
     dict (or an empty dict on an unexpected error) so the UI can show a progress
     bar and refresh the Other Works list without blocking startup.
     """

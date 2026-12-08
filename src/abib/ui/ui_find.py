@@ -177,8 +177,6 @@ class UiDialog(object):
 
         # Behaviour moved to FindDialog; keep this file UI-only
 
-        assert self.lineEdit_1 is not None
-        assert self.pushButton_1 is not None
         QWidget.setTabOrder(self.lineEdit_1, self.pushButton_1)
         # QWidget.setTabOrder(self.pushButton_1, self.radiobutton_1)
         # QWidget.setTabOrder(self.radiobutton_1, self.radiobutton_2)

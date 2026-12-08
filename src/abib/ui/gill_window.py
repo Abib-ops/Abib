@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 # noinspection PyPackageRequirements
-from PySide6.QtCore import QEvent, QPoint, Qt
+from PySide6.QtCore import QEvent, QPoint, Qt, QTimer
 
 # noinspection PyPackageRequirements
 from PySide6.QtGui import QKeySequence, QMouseEvent, QShortcut, QWheelEvent
@@ -159,8 +159,8 @@ class GillCommentaryWindow(QWidget):
             pass
 
         # --- Scripture reference hover popup support ---
-        self._hover_timer = None
-        self._pending_hover_pos = None
+        self._hover_timer: QTimer | None = None
+        self._pending_hover_pos: QPoint | None = None
         # Hover timing control (load from settings)
         try:
             self._hover_delay_ms: int = int(self._settings_service.get_gill_hover_delay_ms())
@@ -181,13 +181,13 @@ class GillCommentaryWindow(QWidget):
         self._popup_helper: SimpleScripturePopup | None = SimpleScripturePopup()
         self._is_dark: bool = False
         # Debounced hide timer for popup
+        self._hide_timer: QTimer | None = None
         try:
-            # noinspection PyPackageRequirements
-            from PySide6.QtCore import QTimer as _QTimer
-            self._hide_timer = _QTimer(self)
-            self._hide_timer.setSingleShot(True)
-            self._hide_timer.setInterval(self._hide_delay_ms)
-            self._hide_timer.timeout.connect(self._close_popup)
+            hide_timer = QTimer(self)
+            hide_timer.setSingleShot(True)
+            hide_timer.setInterval(self._hide_delay_ms)
+            hide_timer.timeout.connect(self._close_popup)
+            self._hide_timer = hide_timer
         except (RuntimeError, AttributeError, TypeError, ImportError):
             self._hide_timer = None
         try:
@@ -200,10 +200,9 @@ class GillCommentaryWindow(QWidget):
             # Mark interaction while dragging the scrollbar
             try:
                 sb = self.viewer.verticalScrollBar()
-                if sb is not None:
-                    sb.sliderPressed.connect(self._mark_user_interaction)  # type: ignore[attr-defined]
-                    sb.sliderMoved.connect(self._mark_user_interaction)    # type: ignore[attr-defined]
-                    sb.sliderReleased.connect(self._mark_user_interaction) # type: ignore[attr-defined]
+                sb.sliderPressed.connect(self._mark_user_interaction)
+                sb.sliderMoved.connect(self._mark_user_interaction)
+                sb.sliderReleased.connect(self._mark_user_interaction)
             except (RuntimeError, AttributeError, TypeError):
                 pass
         except (RuntimeError, AttributeError):
@@ -243,11 +242,10 @@ class GillCommentaryWindow(QWidget):
         """Persist the current window geometry to settings."""
         try:
             geom = self.geometry()
-            assert self._settings_service is not None
             self._settings_service.save_window_geometry(
                 "gill_commentary_window", int(geom.x()), int(geom.y()), int(geom.width()), int(geom.height())
             )
-        except (RuntimeError, TypeError, ValueError, AssertionError):
+        except (RuntimeError, TypeError, ValueError):
             pass
 
     # --------- DB helpers ---------
@@ -437,7 +435,6 @@ class GillCommentaryWindow(QWidget):
             # Be tolerant if an attribute is missing for any reason
             pass
         try:
-            assert sh is not None
             entry = sh.Info[self._x]
             b = int(entry[0])
             c = int(entry[1]) + 1
@@ -650,7 +647,7 @@ class GillCommentaryWindow(QWidget):
                                         if ph is not None:
                                             # Prefer helper API if available
                                             try:
-                                                is_vis = bool(ph.is_visible and ph.is_visible())  # type: ignore[attr-defined]
+                                                is_vis = bool(ph.is_visible())
                                             except (RuntimeError, AttributeError, TypeError, ValueError):
                                                 # If helper API missing or failed, assume not visible
                                                 # (avoid private access)
@@ -699,20 +696,20 @@ class GillCommentaryWindow(QWidget):
         except (RuntimeError, AttributeError, TypeError):
             return False
 
-    def _schedule_hover(self, pos):
+    def _schedule_hover(self, pos: QPoint) -> None:
         # Respect popups toggle
         if not getattr(self, "_popups_enabled", True):
             return
         self._pending_hover_pos = pos
         try:
-            if self._hover_timer is None:
-                # noinspection PyPackageRequirements
-                from PySide6.QtCore import QTimer
-                self._hover_timer = QTimer(self)
-                self._hover_timer.setSingleShot(True)
-                self._hover_timer.timeout.connect(self._perform_hover)
+            hover_timer = self._hover_timer
+            if hover_timer is None:
+                hover_timer = QTimer(self)
+                hover_timer.setSingleShot(True)
+                hover_timer.timeout.connect(self._perform_hover)
+                self._hover_timer = hover_timer
             # Short hover delay for a responsive feel
-            self._hover_timer.start(int(self._hover_delay_ms))
+            hover_timer.start(int(self._hover_delay_ms))
         except (RuntimeError, AttributeError, TypeError, ValueError):
             # If timer setup fails, fall back to immediate handling
             self._perform_hover()
@@ -941,14 +938,15 @@ class GillCommentaryWindow(QWidget):
             return None
         return None
 
-    def _show_popup(self, text: str, pos) -> None:
+    def _show_popup(self, text: str, pos: QPoint) -> None:
         try:
-            if self._popup_helper is None:
-                self._popup_helper = SimpleScripturePopup()
+            popup_helper = self._popup_helper
+            if popup_helper is None:
+                popup_helper = SimpleScripturePopup()
+                self._popup_helper = popup_helper
             # Delegate rendering/positioning to the shared helper
             is_dark = self._is_dark
-            assert self._popup_helper is not None
-            self._popup_helper.show(self.viewer, text, pos, self.viewer.font(), is_dark=is_dark)
+            popup_helper.show(self.viewer, text, pos, self.viewer.font(), is_dark=is_dark)
         except (RuntimeError, AttributeError, TypeError, ValueError):
             pass
 
@@ -1005,7 +1003,7 @@ class GillCommentaryWindow(QWidget):
         except (RuntimeError, AttributeError, TypeError, ValueError):
             self._interacting_until = 0.0
 
-    def _href_at_with_slop(self, p) -> str:
+    def _href_at_with_slop(self, p: QPoint) -> str:
         """Return an anchor href at or very near the point, tolerant to tiny jitter."""
         candidates = ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))
         for dx, dy in candidates:

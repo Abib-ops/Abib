@@ -745,7 +745,7 @@ class TextDocumentWindow(QDialog):
 
         # Determine target character offset
         try:
-            saved_int = int(saved) if saved is not None else 0
+            saved_int = int(saved)
         except (ValueError, TypeError):
             saved_int = 0
 
@@ -759,7 +759,7 @@ class TextDocumentWindow(QDialog):
         def _legacy_to_char(px: int) -> int:
             try:
                 sb = self.text_edit.verticalScrollBar()
-                maximum = int(sb.maximum()) if sb is not None else 0
+                maximum = int(sb.maximum())
             except (AttributeError, RuntimeError, TypeError, ValueError):
                 maximum = 0
             try:
@@ -806,7 +806,7 @@ class TextDocumentWindow(QDialog):
             try:
                 if not is_legacy:
                     sb2 = self.text_edit.verticalScrollBar()
-                    new_val = int(sb2.value()) if sb2 is not None else 0
+                    new_val = int(sb2.value())
                     self._write_entry(stem, scroll=new_val, geometry=None)
             except (AttributeError, RuntimeError, TypeError, ValueError, OSError):
                 pass
@@ -829,10 +829,6 @@ class TextDocumentWindow(QDialog):
         # pixel-based restore to avoid flicker and wrong placement from early maxima.
         if is_legacy:
             sb_px = self.text_edit.verticalScrollBar()
-            # Guard: if no scrollbar, just finalise
-            if sb_px is None:
-                finalize_upgrade_and_done()
-                return
 
             # Stabilisation state
             last_max = -1
@@ -895,14 +891,6 @@ class TextDocumentWindow(QDialog):
             # Abort if a newer restore has started
             if token != getattr(self, "_restore_token", token):
                 return
-            # If editor/doc are unavailable, bail out gracefully
-            try:
-                if self.text_edit is None or doc is None:
-                    finalize_upgrade_and_done()
-                    return
-            except (AttributeError, RuntimeError):
-                finalize_upgrade_and_done()
-                return
 
             nonlocal attempts
             attempts -= 1
@@ -944,15 +932,14 @@ class TextDocumentWindow(QDialog):
             # Apply the placement using the computed content Y (only if it changed materially)
             try:
                 sb = self.text_edit.verticalScrollBar()
-                if sb is not None:
-                    target_val = max(0, top_y)
-                    try:
-                        cur_val = int(sb.value())
-                    except (AttributeError, RuntimeError, TypeError, ValueError):
-                        cur_val = -1
-                    # Only set if the delta is meaningful to avoid repaint storms
-                    if abs(cur_val - target_val) > 2:
-                        sb.setValue(target_val)
+                target_val = max(0, top_y)
+                try:
+                    cur_val = int(sb.value())
+                except (AttributeError, RuntimeError, TypeError, ValueError):
+                    cur_val = -1
+                # Only set if the delta is meaningful to avoid repaint storms
+                if abs(cur_val - target_val) > 2:
+                    sb.setValue(target_val)
             except (AttributeError, RuntimeError, TypeError, ValueError):
                 pass
 
@@ -1824,8 +1811,6 @@ class TextDocumentWindow(QDialog):
     def _jump_to_char_now(self, char_index: int) -> bool:
         try:
             doc = self.text_edit.document()
-            if doc is None:
-                return False
             # Clamp to valid range
             try:
                 total_chars = int(doc.characterCount())
@@ -1869,7 +1854,7 @@ class TextDocumentWindow(QDialog):
 
         try:
             doc = self.text_edit.document()
-            total_chars = int(doc.characterCount()) if doc is not None else 0
+            total_chars = int(doc.characterCount())
         except (AttributeError, RuntimeError, TypeError, ValueError):
             return False
         if total_chars <= 1 or start >= total_chars:

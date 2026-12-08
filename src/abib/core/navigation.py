@@ -70,7 +70,4 @@ class NavigationCore:
     def calculate_line(book: int, chapter: int, verse: int, current_line: int = 0) -> int:
         """Resolves (B, C, V) to a global 0-based verse index."""
         from abib.domain.scripture_refs import calculate_book_line
-        result = calculate_book_line(book, chapter, verse, current_line)
-        if result is None:
-             raise ValueError("Invalid scripture reference")
-        return result
+        return calculate_book_line(book, chapter, verse, current_line)

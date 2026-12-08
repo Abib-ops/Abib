@@ -49,7 +49,7 @@ def _book_titles(lines: list[str], names: list[str]) -> dict[int, tuple[int, str
     canonical_names = {number: name for number, name in enumerate(names, start=1)}
     candidates: dict[int, tuple[int, str, str]] = {}
     for title_index, (number, title) in find_book_titles(lines).items():
-        if number is not None and number in canonical_names:
+        if number in canonical_names:
             candidates[title_index] = (number, canonical_names[number], title)
     return candidates
 

@@ -18,7 +18,6 @@ def test_concordance_reference_activation_navigates_like_search_result(monkeypat
     displayed: list[int] = []
 
     monkeypatch.setattr(AbibModule, "forward", SimpleNamespace(clear=lambda: None))
-    # noinspection PyUnresolvedReferences
     monkeypatch.setattr(AbibModule.history, "back_push", lambda win, line: pushed.append((win, line)))
 
     window = SimpleNamespace(get_line_number=lambda: 3)

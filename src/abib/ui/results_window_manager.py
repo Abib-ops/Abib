@@ -44,8 +44,6 @@ class SearchResultsWindowManager:
     def search_results_width(self) -> int:
         """Return the persisted width (in pixels) for the Search Results window."""
         win = self._win
-        if win.settings_service is None:
-            return DEFAULT_SEARCH_RESULTS_WIDTH
         try:
             return int(win.settings_service.get_search_results_width())
         except (AttributeError, RuntimeError, TypeError, ValueError):

@@ -4,14 +4,14 @@
 [Setup]
 AppId={{9CBC6105-153E-49F5-912C-2F08A72A774B}} 
 AppName=Abib
-AppVersion=417.57
+AppVersion=417.58
 AppComments=Free, offline KJV Bible reader for Windows/Linux/macOS with Gill's and Matthew Henry's commentaries, Strong's, cross-references and Puritan classics.
 WizardStyle=modern dynamic
 WizardImageBackColor=clWhite
 WizardImageBackColorDynamicDark=#2b2b2b
 DefaultDirName={autopf}\Abib
 DefaultGroupName=Abib
-OutputBaseFilename=Abib_setup_417.57_win
+OutputBaseFilename=Abib_setup_417.58_win
 UninstallDisplayIcon={app}\Abib.exe
 Compression=lzma2
 SolidCompression=yes

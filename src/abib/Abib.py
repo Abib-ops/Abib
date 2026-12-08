@@ -31,7 +31,7 @@ Third-party materials and attributions:
 - Pure Cambridge Edition of the KJV — see source and terms at bibleprotector.com
 - Spurgeon resources — see spurgeon.org and Eternal Life Ministries for terms
 
-RELEASE DATE: 16/11/2026
+RELEASE DATE: 08/12/2026
 """
 
 import logging
@@ -1304,34 +1304,31 @@ class MainWindow(QMainWindow):
             logger.debug("Could not normalise control heights", exc_info=True)
 
     def _setup_other_works(self, grid: QGridLayout) -> None:
-        self.other_works_combo = QComboBox()
-        assert self.other_works_combo is not None
-        self.other_works_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.other_works_combo.setStyleSheet("QComboBox { background-color: #ffe6ee; color: #000000; padding-left: 6px; }")
-        self._align_combo_text(self.other_works_combo)
+        other_works_combo = QComboBox()
+        other_works_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        other_works_combo.setStyleSheet("QComboBox { background-color: #ffe6ee; color: #000000; padding-left: 6px; }")
+        self._align_combo_text(other_works_combo)
+        self.other_works_combo = other_works_combo
 
-        self.last_work_btn = QPushButton("Open Work")
-        assert self.last_work_btn is not None
-        self.last_work_btn.setStyleSheet("QPushButton { text-align: left; padding-left: 6px; background-color: #ffe6ee; color: #000000; }")
-        self.last_work_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.last_work_btn.setToolTip("Open the last read book (Ctrl+L)")
-        self.last_work_btn.clicked.connect(self._select_last_other_work)
+        last_work_btn = QPushButton("Open Work")
+        last_work_btn.setStyleSheet("QPushButton { text-align: left; padding-left: 6px; background-color: #ffe6ee; color: #000000; }")
+        last_work_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        last_work_btn.setToolTip("Open the last read book (Ctrl+L)")
+        last_work_btn.clicked.connect(self._select_last_other_work)
+        self.last_work_btn = last_work_btn
 
-        self.search_work_btn = QPushButton("Search Work")
-        assert self.search_work_btn is not None
-        self.search_work_btn.setStyleSheet("QPushButton { text-align: left; padding-left: 6px; background-color: #ffe6ee; color: #000000; }")
-        self.search_work_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.search_work_btn.setToolTip("Search in the opened Other Works text (Ctrl+F)")
-        self.search_work_btn.clicked.connect(self._open_reader_search)
-        self.search_work_btn.setEnabled(False)
+        search_work_btn = QPushButton("Search Work")
+        search_work_btn.setStyleSheet("QPushButton { text-align: left; padding-left: 6px; background-color: #ffe6ee; color: #000000; }")
+        search_work_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        search_work_btn.setToolTip("Search in the opened Other Works text (Ctrl+F)")
+        search_work_btn.clicked.connect(self._open_reader_search)
+        search_work_btn.setEnabled(False)
+        self.search_work_btn = search_work_btn
 
         # Row 5: Other Works controls (cols 0-3) and Strong's Lookup (col 4)
-        assert self.other_works_combo is not None
-        grid.addWidget(self.other_works_combo, 5, 0, 1, 2)
-        assert self.last_work_btn is not None
-        grid.addWidget(self.last_work_btn, 5, 2)
-        assert self.search_work_btn is not None
-        grid.addWidget(self.search_work_btn, 5, 3)
+        grid.addWidget(other_works_combo, 5, 0, 1, 2)
+        grid.addWidget(last_work_btn, 5, 2)
+        grid.addWidget(search_work_btn, 5, 3)
 
         # Set the sizing policy for all controls
         expanding_fixed = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
@@ -1360,23 +1357,22 @@ class MainWindow(QMainWindow):
 
             last_work = self.settings.get("last_other_work") if isinstance(self.settings, dict) else None
             if last_work and last_work in self.other_works_map:
-                self.other_works_combo.setCurrentText(str(last_work or ""))
+                other_works_combo.setCurrentText(str(last_work or ""))
             elif "Pilgrims-Progress" in self.other_works_map:
-                self.other_works_combo.setCurrentText("Pilgrims-Progress")
+                other_works_combo.setCurrentText("Pilgrims-Progress")
 
-        assert self.other_works_combo is not None
-        self.other_works_combo.currentTextChanged.connect(self._open_other_work)
+        other_works_combo.currentTextChanged.connect(self._open_other_work)
         def _on_activated(index: int) -> None:
             if self.other_works_combo:
                 self._open_other_work(self.other_works_combo.itemText(index))
 
-        self.other_works_combo.activated.connect(_on_activated)
+        other_works_combo.activated.connect(_on_activated)
 
         try:
-            self.shortcut_last_work = QShortcut(QKeySequence("Ctrl+L"), self)
-            assert self.shortcut_last_work is not None
-            self.shortcut_last_work.setContext(Qt.ShortcutContext.WindowShortcut)
-            self.shortcut_last_work.activated.connect(self._select_last_other_work)
+            shortcut_last_work = QShortcut(QKeySequence("Ctrl+L"), self)
+            shortcut_last_work.setContext(Qt.ShortcutContext.WindowShortcut)
+            shortcut_last_work.activated.connect(self._select_last_other_work)
+            self.shortcut_last_work = shortcut_last_work
         except (RuntimeError, AttributeError, TypeError):
             logger.debug("Could not create Ctrl+L last-work shortcut", exc_info=True)
 
@@ -1574,7 +1570,6 @@ class MainWindow(QMainWindow):
         """Handle window close event - save geometry and close child windows"""
         # Save main window geometry and state
         geometry = self.geometry()
-        assert self.settings_service is not None
         self.settings_service.save_window_geometry(
             "main_window",
             geometry.x(), geometry.y(), geometry.width(), geometry.height()
