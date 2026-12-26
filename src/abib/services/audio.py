@@ -18,7 +18,7 @@ try:  # pragma: no cover - import guarded for environments without Qt
     from PySide6.QtCore import QUrl
 
     # noinspection PyPackageRequirements
-    from PySide6.QtMultimedia import QSoundEffect
+    from PySide6.QtMultimedia import QSoundEffect  # pyright: ignore[reportMissingImports]
 except ImportError:  # pragma: no cover
     QSoundEffect = None  # type: ignore[assignment, unused-ignore]
     QUrl = None  # type: ignore[assignment, misc, unused-ignore]

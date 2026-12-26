@@ -93,8 +93,9 @@ class GillCommentaryWindow(QWidget):
         try:
             from abib import Abib
             w = Abib.w
-            if hasattr(w, "textEditor") and getattr(w, "textEditor", None) is not None:
-                self.viewer.setFont(w.textEditor.font())
+            text_editor = getattr(w, "textEditor", None)
+            if text_editor is not None:
+                self.viewer.setFont(text_editor.font())
                 # Also, enforce as the document default so HTML respects app font
                 try:
                     self.viewer.document().setDefaultFont(self.viewer.font())
@@ -254,7 +255,7 @@ class GillCommentaryWindow(QWidget):
             self._conn = sqlite3.connect(str(self._db_path))
         return self._conn
 
-    def closeEvent(self, event):  # type: ignore[override]
+    def closeEvent(self, event):
         # Safety: stop timers and hide popup to prevent stray callbacks after the window closes
         try:
             self._cancel_hover()
@@ -285,27 +286,27 @@ class GillCommentaryWindow(QWidget):
         super().closeEvent(event)
 
     # Persist geometry on move/resize
-    def moveEvent(self, event):  # type: ignore[override]
+    def moveEvent(self, event):
         self._persist_geometry()
         try:
             return super().moveEvent(event)
         except (RuntimeError, AttributeError, TypeError):
             return None
 
-    def resizeEvent(self, event):  # type: ignore[override]
+    def resizeEvent(self, event):
         self._persist_geometry()
         try:
             return super().resizeEvent(event)
         except (RuntimeError, AttributeError, TypeError):
             return None
 
-    def showEvent(self, event):  # type: ignore[override]
+    def showEvent(self, event):
         try:
             return super().showEvent(event)
         except (RuntimeError, AttributeError, TypeError):
             return None
 
-    def hideEvent(self, event):  # type: ignore[override]
+    def hideEvent(self, event):
         try:
             return super().hideEvent(event)
         except (RuntimeError, AttributeError, TypeError):
@@ -558,7 +559,7 @@ class GillCommentaryWindow(QWidget):
         self.apply_font_size(current - 1)
 
     # --------- Hover popup logic for scripture refs ---------
-    def eventFilter(self, obj, event):  # type: ignore[override]
+    def eventFilter(self, obj, event):
         try:
             et = event.type()
             # Mark interaction on wheel, mouse press/release/drag, and navigation keys

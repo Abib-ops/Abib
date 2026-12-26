@@ -30,9 +30,9 @@ def get_bible_json_data(json_path):
     Parses bible_data.json line by line to keep track of line numbers.
     Returns a dict: (book, chapter, verse) -> (text, line_number)
     """
-    data = {}
-    current_book = None
-    current_chapter = None
+    data: dict[tuple[str, str, str], tuple[str, int]] = {}
+    current_book: str | None = None
+    current_chapter: str | None = None
 
     book_re = re.compile(r'^\s+"([^"]+)":\s+\{$')
     chapter_re = re.compile(r'^\s+"(\d+)":\s+\{$')
@@ -49,7 +49,8 @@ def get_bible_json_data(json_path):
                 v_num, v_text, _ = m_verse.groups()
                 # Basic JSON unescaping for quotes
                 v_text = v_text.replace('\\"', '"')
-                data[(current_book, current_chapter, v_num)] = (v_text, i)
+                if current_book is not None and current_chapter is not None:
+                    data[(current_book, current_chapter, v_num)] = (v_text, i)
                 continue
 
             # Match chapter

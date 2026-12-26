@@ -101,7 +101,7 @@ class OtherWorksDownloadDialog(QDialog):
         layout.addWidget(scroll, 1)
 
         button_types = QDialogButtonBox.StandardButton
-        buttons = button_types.Ok | button_types.Cancel  # type: ignore[operator]
+        buttons = button_types.Ok | button_types.Cancel
         self.button_box = QDialogButtonBox(buttons)
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)

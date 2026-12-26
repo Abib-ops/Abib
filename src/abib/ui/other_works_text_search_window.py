@@ -35,7 +35,7 @@ class OtherWorksTextSearchWindow(QWidget):
     def __init__(
         self,
         service: OtherWorksTextSearchService,
-        parent=None,
+        parent: QWidget | None = None,
         settings_service: SettingsService | None = None,
     ) -> None:
         super().__init__(parent, Qt.WindowType.Window)
@@ -145,21 +145,21 @@ class OtherWorksTextSearchWindow(QWidget):
         except (RuntimeError, TypeError, ValueError, AttributeError):
             pass
 
-    def moveEvent(self, event):  # type: ignore[override]
+    def moveEvent(self, event):
         self._persist_geometry()
         try:
             return super().moveEvent(event)
         except (RuntimeError, AttributeError, TypeError):
             return None
 
-    def resizeEvent(self, event):  # type: ignore[override]
+    def resizeEvent(self, event):
         self._persist_geometry()
         try:
             return super().resizeEvent(event)
         except (RuntimeError, AttributeError, TypeError):
             return None
 
-    def closeEvent(self, event):  # type: ignore[override]
+    def closeEvent(self, event):
         self._persist_geometry()
         try:
             return super().closeEvent(event)

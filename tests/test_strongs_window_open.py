@@ -73,7 +73,7 @@ def test_open_strongs_window_missing_db_warns(monkeypatch, tmp_path):
     monkeypatch.setattr(sh, "str_cwd", str(tmp_path))
     monkeypatch.setattr(
         QMessageBox, "warning",
-        staticmethod(lambda *args, **kwargs: warnings.append(args[-1])),
+        staticmethod(lambda *args, **kwargs: warnings.append(str(args[-1]))),
     )
 
     window = SimpleNamespace()

@@ -192,21 +192,21 @@ class StrongsWindow(QWidget):
         except (RuntimeError, TypeError, ValueError, AssertionError):
             pass
 
-    def moveEvent(self, event):  # type: ignore[override]
+    def moveEvent(self, event):
         self._persist_geometry()
         try:
             return super().moveEvent(event)
         except (RuntimeError, AttributeError, TypeError):
             return None
 
-    def resizeEvent(self, event):  # type: ignore[override]
+    def resizeEvent(self, event):
         self._persist_geometry()
         try:
             return super().resizeEvent(event)
         except (RuntimeError, AttributeError, TypeError):
             return None
 
-    def closeEvent(self, event):  # type: ignore[override]
+    def closeEvent(self, event):
         self._persist_geometry()
         try:
             self._service.close()
@@ -353,7 +353,7 @@ class StrongsWindow(QWidget):
         self.btn_find.setEnabled(count > 0)
 
     # --------- Interaction ---------
-    def eventFilter(self, obj, event):  # type: ignore[override]
+    def eventFilter(self, obj, event):
         try:
             if obj is self.words_view.viewport() and (
                 event.type() == event.Type.MouseButtonRelease

@@ -11,7 +11,7 @@ from typing import Any
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt
 
 # noinspection PyPackageRequirements
-from PySide6.QtGui import QWheelEvent
+from PySide6.QtGui import QFont, QWheelEvent
 
 # noinspection PyPackageRequirements
 from PySide6.QtWidgets import (
@@ -183,7 +183,14 @@ class SimpleScripturePopup:
         except (RuntimeError, AttributeError):
             pass
 
-    def show(self, host_editor: QWidget, text: str, pos: QPoint, font, is_dark: bool | None = None) -> None:
+    def show(
+        self,
+        host_editor: QWidget,
+        text: str,
+        pos: QPoint,
+        font: QFont,
+        is_dark: bool | None = None,
+    ) -> None:
         self.ensure_created(host_editor)
         assert self._widget is not None and self._text is not None and self._scroll is not None
 
@@ -315,7 +322,13 @@ class SimpleScripturePopup:
             except (RuntimeError, AttributeError, TypeError, ValueError):
                 return 0, 0
 
-    def predict_geometry(self, host_editor: QWidget, text: str, pos: QPoint, font) -> tuple[int, int, int, int]:
+    def predict_geometry(
+        self,
+        host_editor: QWidget,
+        text: str,
+        pos: QPoint,
+        font: QFont,
+    ) -> tuple[int, int, int, int]:
         """Calculate where the popup would be positioned and its size without showing it."""
         self.ensure_created(host_editor)
 

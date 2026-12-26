@@ -6,6 +6,7 @@
 
 
 from dataclasses import dataclass
+from typing import Any
 
 # noinspection PyPackageRequirements
 from PySide6.QtCore import QSize
@@ -31,7 +32,7 @@ class ShortcutsBundle:
     shortcuts: list[QShortcut]
 
 
-def setup_shortcuts(window) -> ShortcutsBundle:
+def setup_shortcuts(window: Any) -> ShortcutsBundle:
     """Create keyboard shortcuts and attach them to the given window.
 
     Returns a bundle to keep references alive for the lifetime of the window.
@@ -56,7 +57,7 @@ def setup_shortcuts(window) -> ShortcutsBundle:
     return ShortcutsBundle(shortcuts=shortcuts)
 
 
-def setup_menus_and_toolbars(window) -> ActionsBundle:
+def setup_menus_and_toolbars(window: Any) -> ActionsBundle:
     """Create menus, toolbars, and actions on the provided main window.
 
     Mirrors the previous inline setup in Abib.MainWindow.init_ui, wiring the same
@@ -169,6 +170,17 @@ def setup_menus_and_toolbars(window) -> ActionsBundle:
     bookmark_action.triggered.connect(window.bookmark_current_verse)
     study_menu.addAction(bookmark_action)
 
+    add_verse_list_action = QAction("Add to Verse List", window)
+    add_verse_list_action.setStatusTip("Add the current verse or selection to the current verse list")
+    add_verse_list_action.triggered.connect(lambda _checked=False: window.add_current_verse_to_list())
+    study_menu.addAction(add_verse_list_action)
+
+    verse_lists_action = QAction("Verse Lists", window)
+    verse_lists_action.setShortcut(QKeySequence("Ctrl+Shift+L"))
+    verse_lists_action.setStatusTip("Open and manage named verse lists")
+    verse_lists_action.triggered.connect(window.open_verse_lists)
+    study_menu.addAction(verse_lists_action)
+
     bookmarks_action = QAction("Bookmarks and Notes", window)
     bookmarks_action.setShortcut(QKeySequence("Ctrl+Shift+B"))
     bookmarks_action.setStatusTip("Open saved Bible verse bookmarks and notes")
@@ -228,7 +240,7 @@ def setup_menus_and_toolbars(window) -> ActionsBundle:
         copy_action, copy_verse_action, select_action,
         concordance_action, other_works_references_action, study_action,
         other_works_text_search_action, cross_references_action, mhcc_action,
-        bookmark_action, bookmarks_action,
+        bookmark_action, add_verse_list_action, verse_lists_action, bookmarks_action,
         update_other_works_action,
         copyright_action, help_action, readme_action, about_action, settings_action,
     ]

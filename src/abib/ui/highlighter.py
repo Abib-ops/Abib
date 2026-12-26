@@ -8,13 +8,13 @@
 from typing import Any
 
 # noinspection PyPackageRequirements
-from PySide6.QtGui import QSyntaxHighlighter, QTextCharFormat
+from PySide6.QtGui import QSyntaxHighlighter, QTextCharFormat, QTextDocument
 
 
 class SyntaxHighlighter(QSyntaxHighlighter):
     """Syntax highlighter."""
 
-    def __init__(self, parent) -> None:
+    def __init__(self, parent: QTextDocument) -> None:
         """Initialise highlighter."""
         super().__init__(parent)
         self._highlight_lines: dict[int, QTextCharFormat] = {}
@@ -26,7 +26,7 @@ class SyntaxHighlighter(QSyntaxHighlighter):
         self.fmt: QTextCharFormat | None = None
         self.clear = False
 
-    def highlight_line(self, line_num, fmt) -> None:
+    def highlight_line(self, line_num: int, fmt: QTextCharFormat) -> None:
         """Highlight lines."""
 
         if isinstance(line_num, int) and \

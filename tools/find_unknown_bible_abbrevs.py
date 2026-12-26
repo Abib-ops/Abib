@@ -32,7 +32,9 @@ Output:
 import csv
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 # Ensure the project root is on sys.path when run from tools/
 from project_setup import PROJECT_ROOT
@@ -156,7 +158,7 @@ def is_excluded(norm: str) -> bool:
     return len(norm) == 1
 
 
-def iter_text_files(root: Path):
+def iter_text_files(root: Path) -> Iterator[Path]:
     if not root.exists():
         return
     for p in root.rglob("*"):
@@ -164,7 +166,7 @@ def iter_text_files(root: Path):
             yield p
 
 
-def scan_line_for_unknowns(line: str):
+def scan_line_for_unknowns(line: str) -> Iterator[tuple[str, str, int, int]]:
     """Yield (norm, raw_token, span_start, span_end) for each unknown book token found in the line."""
     # Check modern references
     for m in BOOK_REF_MODERN.finditer(line):
@@ -181,9 +183,9 @@ def scan_line_for_unknowns(line: str):
             yield norm, raw, m.start(), m.end()
 
 
-def scan_file(path: Path):
+def scan_file(path: Path) -> list[tuple[str, str, int, str]]:
     """Return a list of (unknown_key, raw_token, line_no, snippet) for unknown book tokens in a file."""
-    results = []
+    results: list[tuple[str, str, int, str]] = []
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -212,7 +214,7 @@ def main():
         print("Usage: python find_unknown_bible_abbrevs.py <path-to-Other-Works-dir>")
         sys.exit(2)
 
-    unknown_map: dict[str, dict] = {}
+    unknown_map: dict[str, dict[str, Any]] = {}
 
     for f in iter_text_files(root):
         findings = scan_file(f)

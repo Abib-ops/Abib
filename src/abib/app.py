@@ -249,7 +249,7 @@ def run() -> None:
     # Expose splash so other modules (e.g. Settings) can control its lifetime
     AbibModule.splash = splash
 
-    if sh.system() == 'Windows':
+    if plat.is_windows():
         app.processEvents()
 
     _init_screen_metrics(app)

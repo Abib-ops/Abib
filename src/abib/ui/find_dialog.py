@@ -34,7 +34,11 @@ class FindDialog(QDialog):
     MainWindow instance for data (nwin) and actions (find_in_range, close_find_window).
     """
 
-    def __init__(self, parent=None, settings_service: SettingsService | None = None) -> None:
+    def __init__(
+        self,
+        parent: Any = None,
+        settings_service: SettingsService | None = None,
+    ) -> None:
         super().__init__(parent)
         self._main = parent  # MainWindow reference
         self.settings_service: SettingsService = settings_service if settings_service is not None else SettingsService()
@@ -162,7 +166,7 @@ class FindDialog(QDialog):
         except (RuntimeError, AttributeError, TypeError, ValueError, IndexError):
             # If anything goes wrong, leave the default texts in place.
             self._right_labels = []
-            self._pairs = []  # type: ignore[assignment]
+            self._pairs = []
             self._radios = ()  # type: ignore[assignment]
 
         # Schedule a post-layout alignment to account for any geometry changes after show
@@ -293,7 +297,7 @@ class FindDialog(QDialog):
         except (RuntimeError, AttributeError, TypeError, ValueError):
             pass
 
-    def resizeEvent(self, event) -> None:  # type: ignore[override]
+    def resizeEvent(self, event: Any) -> None:
         self._save_current_geometry()
         super().resizeEvent(event)
         self._reposition_right_labels()
@@ -356,7 +360,7 @@ class FindDialog(QDialog):
         self.settings_service.clear_search_history()
         self._update_history_button()
 
-    def eventFilter(self, watched: Any, event: QEvent) -> bool:  # type: ignore[override]
+    def eventFilter(self, watched: Any, event: QEvent) -> bool:
         if watched is self.ui.lineEdit_1 and event.type() == QEvent.Type.KeyPress:
             key_event: Any = event
             if key_event.key() == Qt.Key.Key_Down and self.settings_service.get_search_history():

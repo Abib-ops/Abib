@@ -227,7 +227,9 @@ def test_study_current_verse_searches_canonical_reference_and_citing_work(qapp, 
             _on_commentary_reference_activated=lambda *_args: None,
         )
         window.open_other_works_references = (
-            lambda target=window: AbibModule.MainWindow.open_other_works_references(target)
+            lambda target=window: AbibModule.MainWindow.open_other_works_references(
+                cast(AbibModule.MainWindow, cast(object, target))
+            )
         )
 
         AbibModule.MainWindow.study_current_verse(cast(AbibModule.MainWindow, cast(object, window)))

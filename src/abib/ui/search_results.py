@@ -14,6 +14,9 @@ from dataclasses import dataclass
 from PySide6.QtCore import Qt, Signal
 
 # noinspection PyPackageRequirements
+from PySide6.QtGui import QResizeEvent
+
+# noinspection PyPackageRequirements
 from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
@@ -23,6 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from abib.services.settings import SettingsService
 from abib.utils.text import create_pattern, split_strip
 
 
@@ -178,7 +182,7 @@ class SearchResultsWindow(QWidget):
 
     resultActivated = Signal(int)
 
-    def __init__(self, parent=None, settings_service=None) -> None:
+    def __init__(self, parent: QWidget | None = None, settings_service: SettingsService | None = None) -> None:
         super().__init__(parent, Qt.WindowType.Window)
         self.setWindowTitle("Search Results")
         self._results: list[SearchResult] = []
@@ -264,7 +268,7 @@ class SearchResultsWindow(QWidget):
         except (AttributeError, RuntimeError, TypeError, ValueError):
             pass
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
         # Persist only genuine, user-driven resizes. Programmatic show()/
         # setGeometry calls emit non-spontaneous resize events that can carry

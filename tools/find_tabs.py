@@ -153,13 +153,14 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     default_csv: Path
+    files: list[Path]
     if in_path.is_dir():
-        files: list[Path] = sorted(p for p in in_path.glob("*.txt") if p.is_file())
+        files = sorted(p for p in in_path.glob("*.txt") if p.is_file())
         default_csv = in_path / "tabs_report.csv"
     else:
         if in_path.suffix.lower() != ".txt":
             print(f"WARNING: Input file does not have .txt extension: {in_path.name}")
-        files: list[Path] = [in_path]
+        files = [in_path]
         default_csv = in_path.with_suffix(in_path.suffix + ".tabs.csv")
 
     if not files:

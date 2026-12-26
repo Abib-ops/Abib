@@ -78,10 +78,10 @@ class NavigationController:
         book: int = win.comboBox_1.currentIndex()
         # book is an index 0-65
         if book == sh.BOOKS_IN_THE_BIBLE - 1:
-            b = 22  # Number of chapters in Revelation
+            b: int = 22  # Number of chapters in Revelation
         else:
             a: int = sh.Info.index((book + 1, 0, 0))
-            b: int = sh.Info[a - 1][1] + 1  # No. of chapters in the book.
+            b = sh.Info[a - 1][1] + 1  # No. of chapters in the book.
         win.nchapters = []
         for _ in range(1, b + 1):
             win.nchapters.append(str(_))
@@ -106,10 +106,10 @@ class NavigationController:
         if chapter == int(win.nchapters[-1]) - 1:
             # No. of verses in the chapter.
             if book == sh.BOOKS_IN_THE_BIBLE - 1:
-                d = 21
+                d: int = 21
             else:
                 c: int = sh.Info.index((book + 1, 0, 0)) - 1
-                d: int = sh.Info[c][2] + 1
+                d = sh.Info[c][2] + 1
         else:
             try:
                 c = sh.Info.index((book, chapter + 1, 0)) - 1

@@ -108,6 +108,13 @@ def get_default_settings() -> dict[str, Any]:
             "width": 520,
             "height": 440
         },
+        "verse_lists_window": {
+            "x": 100,
+            "y": 100,
+            "width": 760,
+            "height": 560,
+        },
+        "current_verse_list": "",
         "cross_references_window": {
             "x": 120,
             "y": 120,

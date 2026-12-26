@@ -36,12 +36,12 @@ def parse_pce_text(txt_path):
     Parses KJB_PCE.txt into a dict: (book, chapter, verse) -> text
     Matches the logic in generate_new_bible_json.py for reliability.
     """
-    data = {}
+    data: dict[tuple[str, str, str], str] = {}
     current_book_idx = -1
-    current_book = None
-    current_chapter = None
-    current_verse = None
-    current_text = []
+    current_book: str | None = None
+    current_chapter: str | None = None
+    current_verse: str | None = None
+    current_text: list[str] = []
 
     def flush():
         if current_book and current_chapter and current_verse:
@@ -103,7 +103,7 @@ def parse_pce_text(txt_path):
 
         return False
 
-    header_buffer = []
+    header_buffer: list[str] = []
     with open(txt_path, encoding='utf-8') as f:
         # Skip preface/index (roughly 300 lines)
         for _ in range(300):

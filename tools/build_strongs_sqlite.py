@@ -59,7 +59,9 @@ import json
 import re
 import sqlite3
 import sys
+from collections.abc import Generator
 from pathlib import Path
+from typing import Any
 
 from project_setup import SRC_PATH
 
@@ -159,10 +161,10 @@ def _normalise_code(raw_key: str) -> str | None:
     return f"{letter}{int(m.group(2)):04d}"
 
 
-def load_dictionary(js_path: Path, language: str) -> dict[str, dict]:
+def load_dictionary(js_path: Path, language: str) -> dict[str, dict[str, Any]]:
     """Load an Open Scriptures Strong's dictionary .js file into a dict of rows."""
     raw = json.loads(_strip_js_wrapper(js_path.read_text(encoding="utf-8")))
-    out: dict[str, dict] = {}
+    out: dict[str, dict[str, Any]] = {}
     for key, entry in raw.items():
         code = _normalise_code(key)
         if code is None:
@@ -188,7 +190,10 @@ def load_dictionary(js_path: Path, language: str) -> dict[str, dict]:
     return out
 
 
-def iter_word_tags(kjv_path: Path, verse_map: dict[tuple[int, int, int], int]):
+def iter_word_tags(
+    kjv_path: Path,
+    verse_map: dict[tuple[int, int, int], int],
+) -> Generator[tuple[int, int, str, str], None, dict[str, int]]:
     """Yield (verse_index, word_pos, surface, strongs) rows from kjv.json.
 
     Also returns a small stats dict via the generator's ``return`` value.

@@ -62,7 +62,7 @@ import gzip
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 # Ensure we can import local project modules when run from anywhere
 from project_setup import PROJECT_ROOT
@@ -88,7 +88,7 @@ def load_existing_companion(path: Path) -> dict[str, Any] | None:
         return None
     try:
         with gzip.open(path, "rt", encoding="utf-8") as f:
-            return json.load(f)
+            return cast(dict[str, Any], json.load(f))
     except (OSError, gzip.BadGzipFile, UnicodeError, json.JSONDecodeError, ValueError):
         return None
 
@@ -210,7 +210,7 @@ def process_one(
             return False, f"Up-to-date: {base_name}"
 
     # Find references using the shared parser
-    refs = scripture.find_scripture_references(content)  # type: ignore
+    refs = scripture.find_scripture_references(content)
 
     # Validate refs and collect problems for reporting
     problems: list[dict[str, Any]] = []
@@ -465,7 +465,7 @@ def main(argv: list[str] | None = None) -> int:
         csv_path = Path(args.csv) if args.csv else (out_dir / "scripture_problems.csv")
         try:
             # Import locally to avoid altering global imports and preserve minimal change
-            from csv_report import CSV_FIELDS, write_csv  # type: ignore
+            from csv_report import CSV_FIELDS, write_csv
             write_csv(csv_path, csv_rows, fieldnames=CSV_FIELDS)
             print(f"\nProblem report written: {csv_path}")
         except (OSError, ImportError, ValueError) as e:

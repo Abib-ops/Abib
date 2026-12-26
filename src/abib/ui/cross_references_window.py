@@ -53,7 +53,7 @@ class CrossReferencesWindow(QWidget):
         service: Any,
         verse_text: Callable[[int], str],
         format_range: Callable[[int, int], str],
-        parent=None,
+        parent: QWidget | None = None,
         settings_service: SettingsService | None = None,
     ) -> None:
         super().__init__(parent, Qt.WindowType.Window)
@@ -240,21 +240,21 @@ class CrossReferencesWindow(QWidget):
         except (RuntimeError, TypeError, ValueError, AttributeError):
             pass
 
-    def moveEvent(self, event):  # type: ignore[override]
+    def moveEvent(self, event):
         self._persist_geometry()
         try:
             return super().moveEvent(event)
         except (RuntimeError, AttributeError, TypeError):
             return None
 
-    def resizeEvent(self, event):  # type: ignore[override]
+    def resizeEvent(self, event):
         self._persist_geometry()
         try:
             return super().resizeEvent(event)
         except (RuntimeError, AttributeError, TypeError):
             return None
 
-    def closeEvent(self, event):  # type: ignore[override]
+    def closeEvent(self, event):
         self._persist_geometry()
         try:
             return super().closeEvent(event)

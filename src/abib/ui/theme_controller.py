@@ -94,6 +94,13 @@ class ThemeController:
             except (RuntimeError, AttributeError):
                 pass
             win.theme.apply_widget(cw)
+        if getattr(win, 'verse_lists_window', None):
+            vlw: Any = win.verse_lists_window
+            try:
+                vlw.apply_theme(win.theme.state.is_dark_mode)
+            except (RuntimeError, AttributeError):
+                pass
+            win.theme.apply_widget(vlw)
 
     # Mapping of coloured pushbutton attribute names to their theme colours.
     # Each entry is (light background / base colour, brighter dark-mode text colour).
@@ -219,7 +226,7 @@ class ThemeController:
                 # Be tolerant of lifecycle/style changes
                 pass
 
-    def set_theme(self, the_settings) -> None:
+    def set_theme(self, the_settings: dict[str, Any]) -> None:
         """Apply the theme from settings using ThemeManager without legacy globals."""
         win = self._win
         theme_key = 'theme'

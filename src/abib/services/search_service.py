@@ -394,12 +394,13 @@ def find_whole_word_phrase(x1: int, x2: int, numwords: int, _set: WordSet, r_lis
         for i in range(2, numwords):
             j = liszt[i]
             s = s & _set[j]
-    win.occur = sorted(s)
+    matches = sorted(s)
+    win.occur = matches
     win.occurs = []
 
     pattern = re.compile(rf"\b{re.escape(win.key)}\b")
 
-    for i in win.occur:
+    for i in matches:
         text = r_list[i]
         if x1 <= i <= x2 and pattern.search(text):
             win.occurs.append(i)

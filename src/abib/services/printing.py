@@ -5,10 +5,9 @@
 # -*- coding: utf-8 -*-
 
 
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
-try:
-    # Import minimal Qt types; allow this module to import without Qt
+if TYPE_CHECKING:
     # noinspection PyPackageRequirements
     from PySide6.QtCore import QSizeF
 
@@ -20,19 +19,33 @@ try:
 
     # noinspection PyPackageRequirements
     from PySide6.QtWidgets import QWidget
-except ImportError:  # pragma: no cover - allow import without Qt
-    QWidget = object  # type: ignore
-    QPrintDialog = object  # type: ignore
-    QPrinter = object  # type: ignore
-    QTextDocument = object  # type: ignore
-    QFont = object  # type: ignore
-    QSizeF = object  # type: ignore
+else:
+    try:
+        # Import minimal Qt types; allow this module to import without Qt
+        # noinspection PyPackageRequirements
+        from PySide6.QtCore import QSizeF
+
+        # noinspection PyPackageRequirements
+        from PySide6.QtGui import QFont, QTextDocument
+
+        # noinspection PyPackageRequirements
+        from PySide6.QtPrintSupport import QPrintDialog, QPrinter
+
+        # noinspection PyPackageRequirements
+        from PySide6.QtWidgets import QWidget
+    except ImportError:  # pragma: no cover - allow import without Qt
+        QWidget = object  # type: ignore
+        QPrintDialog = object  # type: ignore
+        QPrinter = object  # type: ignore
+        QTextDocument = object  # type: ignore
+        QFont = object  # type: ignore
+        QSizeF = object  # type: ignore
 
 
 class EditorPrinter(Protocol):
     """Protocol for editors/widgets that support Qt printing via print_."""
 
-    def print_(self, printer: Any) -> None: ...
+    def print_(self, printer: Any, /) -> None: ...
 
 
 class PrintingService:
@@ -61,7 +74,6 @@ class PrintingService:
             # QPrinter has a module-level fallback alias to ``object`` (for the
             # no-Qt import path), which makes static checkers think the real
             # ``QPrinter.PrinterMode`` enum is missing; suppress that false positive.
-            # noinspection PyUnresolvedReferences
             printer: Any = QPrinter(QPrinter.PrinterMode.HighResolution)
             dlg: Any = QPrintDialog(printer, p)
 
@@ -79,23 +91,10 @@ class PrintingService:
 
             if has_selection:
                 try:
-                    # QPrintDialog has a module-level fallback alias to ``object``
-                    # (for the no-Qt import path), which makes static checkers think
-                    # the real ``QPrintDialog.PrintDialogOption`` enum is missing;
-                    # suppress that false positive.
-                    # noinspection PyUnresolvedReferences
                     dlg.setOption(QPrintDialog.PrintDialogOption.PrintSelection, True)
                 except (RuntimeError, AttributeError, TypeError):
                     pass
                 try:
-                    # Pre-select the "Selection" radio so the highlighted portion
-                    # is what prints by default. The dialog reads the printer's
-                    # current print range to decide which radio is active; without
-                    # this it defaults to "All Pages", so the user has to spot and
-                    # tick "Selection" manually. They can still switch to "All" in
-                    # the dialog. (``QPrinter.PrintRange`` is flagged as missing by
-                    # static checkers because of the no-Qt ``object`` alias.)
-                    # noinspection PyUnresolvedReferences
                     printer.setPrintRange(QPrinter.PrintRange.Selection)
                 except (RuntimeError, AttributeError, TypeError):
                     pass
@@ -115,11 +114,6 @@ class PrintingService:
             want_selection = has_selection
             if has_selection:
                 try:
-                    # QPrintDialog has a module-level fallback alias to ``object``
-                    # (for the no-Qt import path), which makes static checkers think
-                    # the real ``QPrintDialog.PrintRange`` enum is missing; suppress
-                    # that false positive.
-                    # noinspection PyUnresolvedReferences
                     want_selection = bool(
                         dlg.printRange() == QPrintDialog.PrintRange.Selection
                     )

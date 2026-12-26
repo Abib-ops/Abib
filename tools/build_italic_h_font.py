@@ -22,13 +22,13 @@ from pathlib import Path
 
 # fontTools is installed only for this script (see Usage above), not in the project venv.
 # noinspection PyPackageRequirements,PyUnresolvedReferences
-from fontTools import subset
+from fontTools import subset  # pyright: ignore[reportMissingImports]
 
 # noinspection PyPackageRequirements,PyUnresolvedReferences
-from fontTools.ttLib import TTFont
+from fontTools.ttLib import TTFont  # pyright: ignore[reportMissingImports]
 
 # noinspection PyPackageRequirements,PyUnresolvedReferences,PyProtectedMember
-from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
+from fontTools.ttLib.tables._c_m_a_p import CmapSubtable  # pyright: ignore[reportMissingImports]
 
 FAMILY = "Abib Italic h"
 POSTSCRIPT_NAME = "AbibItalich-Regular"

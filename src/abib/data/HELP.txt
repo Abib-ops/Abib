@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 ABIB HELP:
 **********
 
-Abib Bible Reader v417.58
+Abib Bible Reader v417.59
 
 *************************
 ATTRIBUTION & LICENSE:
@@ -51,14 +51,14 @@ You can start from the beginning and follow the instructions below.
 
 First, uninstall any previous version of the program.
 
-Get the "Abib_setup_417.58_win.exe" file from 'Abib-ops' on GitHub,
+Get the "Abib_setup_417.59_win.exe" file from 'Abib-ops' on GitHub,
 find it in the 'Abib' repository.
 
 **************************************************
 * See: https://github.com/Abib-ops/Abib/releases *
 **************************************************
 
-Next, double-click the "Abib_setup_417.58_win.exe" installer and follow
+Next, double-click the "Abib_setup_417.59_win.exe" installer and follow
 the instructions, mostly click Next a few times, agree to the
 licence, and Abib will install. Please ignore any negative windows that
 claim that Abib is from an unknown author.
@@ -102,10 +102,9 @@ Abib after installing the new one, just in case there is a problem
 with the new one on your system.  You can keep the older versions if
 you like as they are totally independent.
 
-Before you read any more of this help-file, you could open another
-instance of Abib and drag it to one side, so you can try out the
-instructions as you read.  If you have opened this Help file with
-Abib, you can get back to the Bible by clicking 'Back'.
+This Help file opens in its own window, so you can drag it to one side
+and try out the instructions in the Bible window as you read.  Press
+Ctrl+F in this window to search the Help text.
 
 Abib is a simple Bible reading tool with the ability to rapidly find
 passages of scripture. This can be useful while listening to a sermon,
@@ -151,13 +150,13 @@ John Gill Bible Commentary window.
 ----------------------------------
 
 Abib includes John Gill’s Exposition of the whole Bible. You can open a
-separate commentary window that follows the current verse and shows Gill’s
+separate commentary window that opens at the current verse and shows Gill’s
 notes formatted as HTML.
 
 How to open
-- Click the Commentary button on the main window. The Gill window opens as
-  an independent (top‑level) window, so you can place it anywhere.
-- A keyboard shortcut may also be available on your system to open it.
+- Click the “Gill's Commentary” button on the main window. The Gill window
+  opens as an independent (top‑level) window, so you can place it anywhere.
+- Or press Ctrl+Shift+G, or just C when you are not typing in a box.
 
 What you’ll see
 - The window title shows the current reference (e.g. “Gill Commentary —
@@ -177,11 +176,12 @@ Scripture popups and navigation
 - Clicking a reference navigates the main Bible window to that verse.
 - Popups match the look and behaviour of the “Other Works” reader.
 
-Auto‑follow
-- In Help → Settings there is an option “Gill: Auto‑follow main window”.
-  When enabled, the Gill window automatically follows the verse you move
-  to in the Bible window. When disabled, it stays where it is until you
-  navigate with its Prev/Next buttons or click a link.
+Moving to another verse
+- The Gill window does not follow the Bible window. Use its Prev and Next
+  buttons, or move to a verse in the Bible window and click “Gill's
+  Commentary” again to show the notes for that verse.
+- The scripture popups can be turned off, or their delays changed, in
+  Help → Settings.
 
 Missing entries
 - If the commentary does not contain an entry for a specific verse, the
@@ -223,12 +223,126 @@ To see Gill, Matthew Henry, and enabled Other Works that cite the current
 verse together, choose Study → Study This Verse or press Ctrl+Alt+S. Abib opens
 Other Works Scripture reference search with the current verse already searched.
 
-To save a personal note for the current Bible verse, choose Study → Bookmark
-This Verse… or press Ctrl+D. Enter or edit the note in the dialog and confirm.
-Choose Study → Bookmarks and Notes, or press Ctrl+Shift+B, to see saved verses,
-edit their notes, delete bookmarks, or go to a verse. Bookmarks are stored
-separately in your user settings folder and are not cleared by resetting Abib's
-general settings.
+Bookmarks and Notes
+-------------------
+
+To save a personal note for the current Bible verse, click in the verse, then
+choose Study → Bookmark This Verse… or press Ctrl+D. Type the note and click
+OK. You can leave the note empty to save just the verse. Each verse has one
+bookmark; press Ctrl+D on the same verse again to edit its note.
+
+Choose Study → Bookmarks and Notes, or press Ctrl+Shift+B, to see your saved
+verses:
+- Double-click a verse, or select it and click Go to, to open it. Back (F5)
+  returns you to where you were.
+- To change a note, select the verse, edit the text in the Note box and click
+  Save Note. Changes are lost if you do not click Save Note.
+- Delete removes the selected bookmark and its note without asking first.
+
+Bookmarks are stored separately in your user settings folder and are not
+cleared by resetting Abib's general settings.
+
+Verse Lists
+-----------
+
+A verse list is a named collection of verses, for example “Grace” or “Sunday
+sermon”. You can keep as many lists as you like, put the verses in your own
+order, and copy, print or save them. One list at a time is the current list,
+and new verses are added to that one.
+
+Quick start
+1. Click in a verse in the Bible text.
+2. Press the A key. The status bar shows which verse was added and to which
+   list. The first time, Abib creates a list named “My Verses” for you.
+3. Repeat for as many verses as you like.
+4. Press Ctrl+Shift+L to open the Verse Lists window and see your list.
+
+Adding verses while reading
+- One verse: click in it and press A, or choose Study → Add to Verse List.
+  You can also right-click a verse and choose Add to Verse List.
+- Several verses together: drag over them with the mouse, then press A or use
+  either menu. They are added as one entry, such as “Romans 3:23-25”. A verse
+  that is only partly selected is added in full.
+- If text is selected, right-click adds the selection, not the verse you
+  clicked. Click once in the text to clear a selection.
+- A verse or range already in the list is not added twice; the status bar
+  tells you so.
+- If pressing A types a letter or does nothing, click in the Bible text first
+  and try again.
+
+Creating and choosing lists
+Choose Study → Verse Lists, or press Ctrl+Shift+L.
+- The drop-down at the top chooses the current list. This is also the list
+  that the A key adds to, and Abib remembers it next time.
+- New makes an empty list and makes it the current one.
+- Rename changes the name of the current list.
+- Delete List removes the whole list after asking you to confirm. This cannot
+  be undone.
+- List names cannot contain < > : " / \ | ? or *, and cannot end in a dot or a
+  space. Two lists cannot have names that differ only by capital letters.
+
+Working with the verses in a list
+The list is shown in the same layout as Copy and Print: each verse starts with
+its number, and the reference followed by “KJV” appears below its block. Click
+any verse or reference line to select that entry; the light highlight marks it.
+The blank line after a block belongs to that entry. The list name is a heading,
+not an entry.
+- Go to: double-click a verse or reference, press Enter, or click Go to. The
+  Bible opens at that verse, and Back (F5) returns you to where you were.
+- Move Up and Move Down change the order one entry at a time.
+- Sort puts the whole list into Bible order. This replaces your own order.
+- Remove takes the selected entry out of the list without asking first.
+- Clear empties the list, after asking you to confirm, but keeps its name.
+Moves, sorting, removals and other list actions are saved straight away.
+
+Editing references
+The editable reference box at the bottom shows the current list, one reference
+per line. You can change, remove or reorder the lines, then click Save
+References. Separate references with commas, semicolons or new lines:
+
+  John 3:16               one verse
+  Rom 3:23-25, 28; 5:8    three entries: 3:23-25, 3:28 and 5:8
+  John 3:36-4:2           a range that runs into the next chapter
+  Psalm 23                a whole chapter
+  Jude 5-7                verses in a book with only one chapter
+
+Saving replaces the list with the valid references in the box. Exact duplicate
+references are saved only once. If a new reference is not recognised, Abib
+selects it and does not save anything; correct it and try again. Unreadable
+lines already in a list are kept when you save other changes. If you have
+unsaved edits and switch lists, reorder or remove entries, copy, print, save or
+open a file, or close the window, Abib asks whether to Save, Discard or Cancel.
+
+Copying, printing and sharing
+- Copy puts the list name and full verse text on the clipboard, ready to paste
+  into a document. Each verse starts with its number; the reference followed
+  by “KJV” appears after the verses. Two newlines separate each block. For
+  example:
+
+  Study
+
+  16 For God so loved the world…
+  17 For God sent not his Son…
+  John 3:16-17 KJV
+
+- Print opens the print dialog and prints the same text.
+- Save As… saves the references, without the verse text, to a `.refs` file you
+  can share or keep as a backup.
+- Open File… reads a `.refs` file, or an older `.txt` list, and adds it as a
+  new list named after the file. It never replaces an existing list; a number
+  is added to the name instead.
+
+Where lists are kept
+Each list is a `.refs` file in the “Verse Lists” folder in your user settings
+folder (%APPDATA%\Abib on Windows), with one reference on each line. You can
+edit these files yourself. When Abib first finds an older `.txt` list, it
+renames it to `.refs` unless that `.refs` file already exists. If Abib cannot
+read a line, it keeps it and counts it under “Unread lines” in the window.
+Resetting Abib's general settings does not remove your lists, but you may need
+to choose the current list again.
+
+Copying Verses
+--------------
 
 To copy a verse with its reference, place the cursor in the verse and choose
 Edit → Copy Verse with Reference, or press Ctrl+Shift+C. To copy multiple
@@ -255,6 +369,70 @@ Use "Minimum votes" to hide weaker references. The default of 0 hides
 references that readers have voted down. The setting, and the window's
 position and size, are saved in settings.json under "crossref_min_votes" and
 "cross_references_window".
+
+Concordance
+-----------
+
+The Concordance lists the words of the Bible, how often each one occurs and
+where. Choose Study → Concordance to open it.
+
+- Type in the box at the top to shorten the word list. It shows every word
+  that contains what you type, so “love” also finds “beloved”.
+- Very common words, such as “the” and “and”, are left out of the list.
+- Type two or more words with spaces between them to look up a phrase, such as
+  “son of man”. Common words do count in a phrase.
+- Select a word on the left to see its verses on the right.
+- Click a verse to open it in the Bible window.
+
+Other Works
+-----------
+
+“Other Works” are books you can read alongside the Bible. The Pilgrim's
+Progress comes with Abib, and many more can be downloaded free of charge.
+
+Downloading books
+1. Choose Study → Update Other Works… (you need an internet connection).
+2. Tick the books you want. Books you already have are marked “(installed)”.
+   Select all and Deselect all tick or untick everything.
+3. Click OK and wait for the download to finish.
+Unticking a book removes it from your computer. When Abib starts, it checks
+the ticked books for updates, at most once a day.
+
+Reading a book
+- Choose a book in the pink drop-down box on the main window to open it in the
+  reader window. Open Work, or Ctrl+L, reopens the book you read last.
+- Abib remembers your place in each book. “Reset scroll for this text” takes
+  you back to the beginning.
+- Bible references in the text are highlighted. Hover over one to read the
+  verse, or click it to open it in the Bible window. Use the mouse wheel to
+  scroll a long popup.
+- Use Ctrl++ and Ctrl+- to change the text size.
+
+Searching the open book
+- Click Search Work on the main window, or press Ctrl+F in the reader.
+- Type your text and press Enter. Next and Prev move between matches.
+- Tick “Aa” to match capital letters, or “Whole” to match whole words only.
+- Press Esc to close the search box.
+
+Searching all your books
+- By text: choose Study → Other Works Text Search, type a word or phrase and
+  press Enter. You can tick “Whole words only” and “Case sensitive”.
+- By Bible reference: choose Study → Other Works References, type a reference
+  such as John 3:16 and press Enter. This also shows the Gill and Matthew
+  Henry comments on that verse.
+- For the current verse: press Ctrl+Alt+S (Study → Study This Verse).
+Click a result to open the book at that place.
+
+Devotional
+----------
+
+Click the Devotional button or press F12 to read C H Spurgeon's Morning and
+Evening for today. Before noon you see the morning reading; from noon you see
+the evening one. The Bible window moves to the verse for that reading; press
+Back (F5) to return to where you were.
+
+Use the ← and → buttons to go to the previous or next reading, and Ctrl++ and
+Ctrl+- to change the text size.
 
 Strong's / Original-Language Lookup window.
 -------------------------------------------
@@ -307,6 +485,9 @@ Missing data
 - If strongs.sqlite is not present, the button/window reports that the
   data is unavailable rather than failing; the rest of Abib is unaffected.
 
+More about typing passage references.
+------------------------------------
+
 (There is no need to type a colon in the text entry box used to display a
 particular verse, as the full stop is recognised, and it is easier than
 typing the colon, e.g. with a numeric keypad.)
@@ -328,6 +509,9 @@ otherwise it will beep and give an error message in the status bar.
 Try it out. Type 'jo' and this will take you to 'The Gospel of John'.
 Next '3.16' and you will be at John 3:16.  Note: '3.16' and 3.16 have
 the same effect, but the quotes are not needed.
+
+To use a recent entry again, press the Up arrow key in the text entry box.
+Up and Down step through the references you have entered since starting Abib.
 
 
 THE NAMES AND ORDER OF ALL THE
@@ -493,6 +677,16 @@ in the box, then press Enter or click OK to search again. Abib remembers up
 to 20 distinct search terms in settings.json; choose Clear History in the menu
 to remove them. Resetting Abib's settings also clears the search history.
 
+The Search Results window
+
+When a search finds something, the Search Results window opens beside the main
+window and lists every matching verse, with the matches highlighted.
+- Click a verse to open it in the Bible window. Back (F5) returns you to where
+  you were.
+- Type in the “Filter results…” box to show only the results that contain that
+  text. You can also filter by book, for example “Romans”.
+- F4 or Find Next moves to the next match without using the list.
+
 
 There are four basic types of searches available to you. 
 
@@ -575,6 +769,57 @@ using Regex better than me, please let me know if your searches don't
 work as expected.
 
 
+Printing.
+---------
+
+To print part of the Bible, select the text first, then choose File → Print…
+The print dialog is already set to print only the selection.
+
+Take care: if nothing is selected, the whole Bible is sent to the printer
+unless you choose a page range.
+
+Verse lists have their own Print button; see “Verse Lists” above.
+
+
+Opening other text files.
+-------------------------
+
+Choose File → Open file… to show a text file in the main window in place of
+the Bible. Press F2 to return to the Bible.
+
+
+Changing how Abib looks.
+------------------------
+
+- Light/Dark button: switches between the light and dark themes.
+- Fullscreen button or F9: fills the screen. Press F9 again to go back.
+- Ctrl++ (or Ctrl+=) and Ctrl+-: make the text larger or smaller in the
+  window you are using.
+
+Abib remembers the theme, the text sizes, and the size and position of its
+windows.
+
+
+Settings.
+---------
+
+Choose Help → Settings. Click OK to save your changes.
+
+- Show Splash Screen: shows a picture while Abib starts.
+- Use the same font size for all windows: changing the text size in one window
+  changes it in the others too.
+- Check for updates on startup: tells you when a newer Abib is available.
+- Check for updates now: checks straight away.
+- Reset to defaults: puts all settings back to their original values
+  immediately; Cancel does not undo it. It also forgets your search history,
+  your place in each book and your choice of books to keep updated. Your
+  bookmarks and verse lists are not affected.
+- Gill: Show scripture popups: turns the verse popups in the Gill window on or
+  off.
+- Gill: Popup hover delay and Popup hide delay: how long, in thousandths of a
+  second, before a popup appears or disappears.
+
+
 Installing the Bible font.
 --------------------------
 
@@ -616,6 +861,7 @@ F8       Go forward one book
 F9       Toggle Fullscreen
 F10      Go back one chapter
 F11      Go forward one chapter
+F12      Devotional (Spurgeon's Morning and Evening)
 
 Other keys:
 -----------
@@ -627,7 +873,30 @@ Down     Go down one verse
 Tab      Move the focus
 Home     Move to the start
 End      Move to the end
-Q        Quit
+A        Add the verse or selection to the current verse list
+C        Open Gill's Commentary
+?        Open the book chosen in the Other Works box
+Q        Quit (Abib closes at once, without asking)
+
+The letter keys and ? work only in the main window, and not while you are
+typing in a box. If one does nothing, click in the Bible text and try again.
+
+Ctrl key shortcuts:
+-------------------
+
+Ctrl++         Larger text (Ctrl+= also works)
+Ctrl+-         Smaller text
+Ctrl+D         Bookmark this verse
+Ctrl+F         Search the open book (in the Other Works reader)
+Ctrl+L         Open the last Other Work you read
+Ctrl+Alt+S     Study this verse
+Ctrl+Shift+B   Bookmarks and Notes
+Ctrl+Shift+C   Copy verse with reference
+Ctrl+Shift+G   Gill's Commentary
+Ctrl+Shift+L   Verse Lists
+Ctrl+Shift+M   Matthew Henry on this verse
+Ctrl+Shift+S   Strong's Lookup
+Ctrl+Shift+X   Cross References
 
 Mouse wheel click is the same as F4
 -----------------------------------------------------------------

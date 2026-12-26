@@ -40,7 +40,7 @@ class SettingsDialog(QDialog):
         self.settings = self.settings_service.settings
 
         self.setWindowTitle("Settings")
-        self.layout = QVBoxLayout(self)
+        main_layout = QVBoxLayout(self)
 
         # Load window geometry from settings
         try:
@@ -62,56 +62,56 @@ class SettingsDialog(QDialog):
 
         # Create the splash checkbox
         self.splash_checkbox = QCheckBox("Show Splash Screen")
-        self.layout.addWidget(self.splash_checkbox)
+        main_layout.addWidget(self.splash_checkbox)
 
         # Unified font size option
         self.unified_font_size_checkbox = QCheckBox("Use the same font size for all windows")
         self.unified_font_size_checkbox.setToolTip("If enabled, changing the font size in one window will change it in all windows.")
-        self.layout.addWidget(self.unified_font_size_checkbox)
+        main_layout.addWidget(self.unified_font_size_checkbox)
 
         # Automatic update checks
         self.check_updates_on_startup_checkbox = QCheckBox("Check for updates on startup")
         self.check_updates_on_startup_checkbox.setToolTip("If enabled, Abib will prompt you when a newer version is available.")
-        self.layout.addWidget(self.check_updates_on_startup_checkbox)
+        main_layout.addWidget(self.check_updates_on_startup_checkbox)
 
         # Check for updates now (manual trigger)
         self.update_now_btn = QPushButton("Check for updates now")
         self.update_now_btn.setToolTip("Run the updater once now without waiting for next startup.")
         self.update_now_btn.clicked.connect(self._on_update_now_clicked)
-        self.layout.addWidget(self.update_now_btn)
+        main_layout.addWidget(self.update_now_btn)
 
         # Reset to defaults button
         self.reset_defaults_btn = QPushButton("Reset to defaults")
         self.reset_defaults_btn.setToolTip("Apply ALL default settings immediately (overwrites your settings). Window sizes/positions will reset to defaults and may only fully apply after restart.")
         self.reset_defaults_btn.clicked.connect(self._apply_defaults_immediately)
-        self.layout.addWidget(self.reset_defaults_btn)
+        main_layout.addWidget(self.reset_defaults_btn)
 
         # Gill: Show scripture popups
         self.gill_show_popups_checkbox = QCheckBox("Gill: Show scripture popups")
         self.gill_show_popups_checkbox.setToolTip("If disabled, scripture popups in the Gill window will never be shown.")
-        self.layout.addWidget(self.gill_show_popups_checkbox)
+        main_layout.addWidget(self.gill_show_popups_checkbox)
 
         # --- Gill settings ---
         # Hover delay (ms)
         self.gill_hover_label = QLabel("Gill: Popup hover delay (ms)")
-        self.layout.addWidget(self.gill_hover_label)
+        main_layout.addWidget(self.gill_hover_label)
         self.gill_hover_spin = QSpinBox()
         self.gill_hover_spin.setRange(0, 5000)
         self.gill_hover_spin.setSingleStep(10)
         self.gill_hover_spin.setToolTip("Delay before showing the scripture popup when hovering a link in Gill.")
-        self.layout.addWidget(self.gill_hover_spin)
+        main_layout.addWidget(self.gill_hover_spin)
         # Hide delay (ms)
         self.gill_hide_label = QLabel("Gill: Popup hide delay (ms)")
-        self.layout.addWidget(self.gill_hide_label)
+        main_layout.addWidget(self.gill_hide_label)
         self.gill_hide_spin = QSpinBox()
         self.gill_hide_spin.setRange(0, 5000)
         self.gill_hide_spin.setSingleStep(10)
         self.gill_hide_spin.setToolTip("Delay before hiding the scripture popup after moving off the link in Gill.")
-        self.layout.addWidget(self.gill_hide_spin)
+        main_layout.addWidget(self.gill_hide_spin)
 
         # Create the button box
         button_types = QDialogButtonBox.StandardButton
-        buttons = button_types.Ok | button_types.Cancel  # type: ignore
+        buttons = button_types.Ok | button_types.Cancel
         self.button_box = QDialogButtonBox(buttons)
 
         # Connect the button box signals
@@ -119,7 +119,7 @@ class SettingsDialog(QDialog):
         self.button_box.rejected.connect(self.reject)
 
         # Add the button box to the layout
-        self.layout.addWidget(self.button_box)
+        main_layout.addWidget(self.button_box)
 
         self._populate_initial()
 
@@ -163,8 +163,8 @@ class SettingsDialog(QDialog):
             self.main_window.settings.update(default_settings)
         except (AttributeError, TypeError):
             # Fallback: replace the reference if clear/update fails for any reason
-            self.main_window.settings = dict(default_settings)  # type: ignore
-        self.settings_service.save(self.main_window.settings)  # type: ignore
+            self.main_window.settings = dict(default_settings)
+        self.settings_service.save(self.main_window.settings)
 
         # Apply theme across UI right away
         self.main_window.set_theme(self.main_window.settings)

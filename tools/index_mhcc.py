@@ -240,7 +240,7 @@ def _default_output(input_path: Path) -> Path:
         directory = input_path.parent.parent / "Other Works companions"
     else:
         directory = input_path.parent
-    return directory / f"{input_path.name}.index.json"
+    return Path(directory / f"{input_path.name}.index.json")
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -31,7 +31,7 @@ Third-party materials and attributions:
 - Pure Cambridge Edition of the KJV — see source and terms at bibleprotector.com
 - Spurgeon resources — see spurgeon.org and Eternal Life Ministries for terms
 
-RELEASE DATE: 08/12/2026
+RELEASE DATE: 26/12/2026
 """
 
 import logging
@@ -45,7 +45,7 @@ from pathlib import Path
 from typing import Any
 
 # noinspection PyPackageRequirements
-from PySide6.QtCore import QByteArray, QEvent, QObject, QPoint, QRect, Qt
+from PySide6.QtCore import QByteArray, QEvent, QObject, QPoint, QPointF, QRect, Qt
 
 # noinspection PyPackageRequirements
 from PySide6.QtGui import (
@@ -131,6 +131,8 @@ book_bounds: list[int] = []
 starts_with_italics: list[int] = []
 KJB_PCE_LASTLINE: int = 0
 EOTNOC: str = ""
+sme_data: dict[str, dict[str, str]] = {}
+date_file: tuple[str, str, int] | None = None
 # Search data tables (Rnew/Rlow/Rstp/Rlsp and the stripped/set dictionaries) are
 # no longer stored here: they are loaded into a SearchData context and registered
 # with the search engine via search_service.set_search_data() (see app.run).
@@ -319,6 +321,8 @@ class MainWindow(QMainWindow):
         self.search_results_window: Any = None
         self.bookmark_store: Any = None
         self.bookmarks_window: Any = None
+        self.verse_list_store: Any = None
+        self.verse_lists_window: Any = None
         self.cross_reference_service: Any = None
         self.cross_references_window: Any = None
         self.concordance_service: Any = None
@@ -525,6 +529,8 @@ class MainWindow(QMainWindow):
         fixedfont: QFont = QFont("Cascadia Mono", self.fontsize, QFont.Weight.Medium)
         self.textEditor.setFont(fixedfont)
         self.textEditor.setReadOnly(True)
+        self.textEditor.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.textEditor.customContextMenuRequested.connect(self._show_bible_context_menu)
         try:
             self.textEditor.viewport().installEventFilter(self)
         except (RuntimeError, AttributeError):
@@ -657,6 +663,108 @@ class MainWindow(QMainWindow):
             self.bookmark_store = store
         return store
 
+    def _get_verse_list_store(self):
+        from abib.services.verse_lists import VerseListStore
+
+        store = getattr(self, "verse_list_store", None)
+        if store is None:
+            store = VerseListStore()
+            self.verse_list_store = store
+        return store
+
+    def _remember_current_verse_list(self, name: str) -> None:
+        settings_service = getattr(self, "settings_service", None)
+        if settings_service is None:
+            return
+        try:
+            settings = dict(settings_service.settings)
+            settings["current_verse_list"] = name
+            settings_service.save(settings)
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
+            logger.debug("Could not remember current verse list", exc_info=True)
+
+    def add_current_verse_to_list(self, position: int | None = None) -> None:
+        """Add the selected Bible verses or current verse to the active list."""
+        from abib.services.verse_copy import format_reference_range
+        from abib.services.verse_list_text import VerseRange
+
+        cursor = self.textEditor.textCursor()
+        if cursor.hasSelection():
+            copied = MainWindow._selected_verse_text(self)
+            if not copied:
+                self.statusBar.showMessage("No Bible verses selected to add.")
+                return
+            verse_range = VerseRange(copied[0][0], copied[-1][0])
+        else:
+            current_position = MainWindow._cursor_verse_position(self) if position is None else int(position)
+            current_position = max(0, min(current_position, sh.LAST_VERSE_IN_BIBLE))
+            verse_range = VerseRange(current_position, current_position)
+
+        try:
+            store = MainWindow._get_verse_list_store(self)
+            names = store.names()
+            if not names:
+                store.create("My Verses")
+                names = store.names()
+            settings_service = getattr(self, "settings_service", None)
+            settings = getattr(settings_service, "settings", {})
+            saved_name = settings.get("current_verse_list", "") if isinstance(settings, dict) else ""
+            current_name = next(
+                (name for name in names if isinstance(saved_name, str) and name.casefold() == saved_name.casefold()),
+                names[0],
+            )
+            added = store.add(current_name, (verse_range,))
+        except (OSError, TypeError, ValueError) as error:
+            logger.exception("Could not add verse range to a verse list")
+            QMessageBox.warning(self, "Verse Lists", f"The verse could not be added: {error}")
+            return
+
+        MainWindow._remember_current_verse_list(self, current_name)
+        verse_lists_window = getattr(self, "verse_lists_window", None)
+        if verse_lists_window is not None:
+            verse_lists_window.refresh(current_name)
+        try:
+            reference = format_reference_range(
+                verse_range.start, verse_range.end, sh.Info, sh.onechapterbooks
+            )
+        except (IndexError, TypeError, ValueError):
+            reference = f"Verse {verse_range.start + 1}"
+        if added:
+            self.statusBar.showMessage(f"Added {reference} to {current_name}.")
+        else:
+            self.statusBar.showMessage(f"{reference} is already in {current_name}.")
+
+    def open_verse_lists(self) -> None:
+        """Show the named verse lists window."""
+        from abib.ui.search_results import result_verse_text
+        from abib.ui.verse_lists_window import VerseListsWindow
+
+        window = getattr(self, "verse_lists_window", None)
+        if window is None:
+            window = VerseListsWindow(
+                MainWindow._get_verse_list_store(self),
+                lambda position: result_verse_text(position, KJV, Amap),
+                self,
+                settings_service=getattr(self, "settings_service", None),
+            )
+            window.verseActivated.connect(self._on_verse_list_activated)
+            self.verse_lists_window = window
+        else:
+            window.refresh()
+
+        try:
+            window.apply_theme(self.theme.state.is_dark_mode)
+            self.theme.apply_widget(window)
+        except (RuntimeError, AttributeError):
+            logger.debug("Could not apply theme to Verse Lists window", exc_info=True)
+        window.show()
+        window.raise_()
+        window.activateWindow()
+
+    def _on_verse_list_activated(self, position: int) -> None:
+        """Navigate to a verse-list entry and record it in Back/Forward history."""
+        MainWindow._on_bookmark_activated(self, position)
+
     def bookmark_current_verse(self) -> None:
         """Add or edit a bookmark and note for the verse under the cursor."""
         from abib.services.verse_copy import format_reference_range
@@ -740,6 +848,32 @@ class MainWindow(QMainWindow):
         ):
             position = int(self.get_line_number())
         return max(0, min(int(position), sh.LAST_VERSE_IN_BIBLE))
+
+    def _verse_position_at_cursor(self, cursor: QTextCursor) -> int:
+        """Resolve the verse at an explicit editor cursor, falling back to the caret."""
+        block = cursor.block()
+        line_number = int(block.blockNumber())
+        position = Amap_rev.get(line_number)
+        if (
+            position is None
+            or not 0 <= line_number < len(KJV)
+            or block.text() != str(KJV[line_number]).rstrip("\r\n")
+        ):
+            return MainWindow._cursor_verse_position(self)
+        return max(0, min(int(position), sh.LAST_VERSE_IN_BIBLE))
+
+    def _show_bible_context_menu(self, position: QPoint) -> None:
+        """Extend Qt's standard Bible editor menu with an add-to-list command."""
+        menu = self.textEditor.createStandardContextMenu()
+        menu.addSeparator()
+        add_action = menu.addAction("Add to Verse List")
+        viewport_position = self.textEditor.viewport().mapFrom(self.textEditor, position)
+        clicked_cursor = self.textEditor.cursorForPosition(viewport_position)
+        clicked_position = self._verse_position_at_cursor(clicked_cursor)
+        add_action.triggered.connect(
+            lambda _checked=False, clicked=clicked_position: self.add_current_verse_to_list(clicked)
+        )
+        menu.exec(self.textEditor.mapToGlobal(position))
 
     def open_cross_references(self) -> None:
         """Show the OpenBible.info cross-references for the current verse."""
@@ -835,7 +969,7 @@ class MainWindow(QMainWindow):
         self.finding = 0
         self.occurrence = 1
         self.occurring = len(matches)
-        self.y = matches[0][0]
+        self.y = matches[0][0]  # pyright: ignore[reportIncompatibleMethodOverride]
         self.yend = matches[0][1]
 
         if self.dlg is None:
@@ -1009,13 +1143,9 @@ class MainWindow(QMainWindow):
         book_name = scripture.CANONICAL_BOOKS.get(book_number, str(book_number))
         self.statusBar.showMessage(f"Matthew Henry on {book_name} {chapter}:{verse} — {passage.label}")
 
-    def copy_verse_with_reference(self) -> None:
-        """Copy the current verse or selected Bible text with its reference."""
-        from abib.services.verse_copy import (
-            clean_verse_text,
-            format_citation,
-            format_reference_range,
-        )
+    def _selected_verse_text(self) -> list[tuple[int, str]]:
+        """Return verse positions and selected text for the current editor range."""
+        from abib.services.verse_copy import clean_verse_text
 
         cursor = self.textEditor.textCursor()
         has_selection = cursor.hasSelection()
@@ -1055,6 +1185,13 @@ class MainWindow(QMainWindow):
                 break
             block = block.next()
 
+        return copied
+
+    def copy_verse_with_reference(self) -> None:
+        """Copy the current verse or selected Bible text with its reference."""
+        from abib.services.verse_copy import format_citation, format_reference_range
+
+        copied = MainWindow._selected_verse_text(self)
         if not copied:
             self.statusBar.showMessage("No Bible verse text to copy.")
             return
@@ -1478,7 +1615,7 @@ class MainWindow(QMainWindow):
                     try:
                         # event.position() (PySide6 6.11+) returns QPointF;
                         # cursorForPosition requires QPoint.
-                        point = pos.toPoint() if hasattr(pos, 'toPoint') else pos
+                        point = pos.toPoint() if isinstance(pos, QPointF) else pos
                         assert isinstance(point, QPoint)
                         cursor = self.textEditor.cursorForPosition(point)
                         block = cursor.block()
@@ -1568,6 +1705,14 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """Handle window close event - save geometry and close child windows"""
+        try:
+            verse_lists_window: Any = getattr(self, "verse_lists_window", None)
+            if verse_lists_window is not None and verse_lists_window.close() is False:
+                event.ignore()
+                return
+        except (AttributeError, RuntimeError, TypeError, ValueError):
+            logger.debug("Could not close Verse Lists window on close", exc_info=True)
+
         # Save main window geometry and state
         geometry = self.geometry()
         self.settings_service.save_window_geometry(
@@ -2769,6 +2914,10 @@ class MainWindow(QMainWindow):
     def keyPressEvent(self, event: QKeyEvent) -> None:
         """Key trapping routine."""
 
+        if event.key() == Qt.Key.Key_A and event.modifiers() == Qt.KeyboardModifier.NoModifier:
+            self.add_current_verse_to_list()
+            return
+
         qtcore_keys_dict: dict[Any, Callable[[], object]] = {
             Qt.Key.Key_F2: self.navigate_to_verse,
             Qt.Key.Key_F3: self.search_current_word,
@@ -3132,8 +3281,5 @@ class MainWindow(QMainWindow):
 
 if __name__ == '__main__':
     # Bootstrap moved to app.run() for cleaner modularisation (PR10)
-    try:
-        from abib.app import run
-    except ImportError:
-        from app import run  # type: ignore[no-redef, import-not-found]
+    from abib.app import run
     run()

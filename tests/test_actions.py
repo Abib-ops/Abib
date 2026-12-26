@@ -49,6 +49,12 @@ class DummyMainWindow(QMainWindow):
     def open_bookmarks(self) -> None:
         pass
 
+    def add_current_verse_to_list(self) -> None:
+        pass
+
+    def open_verse_lists(self) -> None:
+        pass
+
     def copy_verse_with_reference(self) -> None:
         pass
 
@@ -82,9 +88,13 @@ def test_study_menu_matches_default_dropdown_style(qapp):
     assert any(action.text().strip() == "Matthew Henry on This Verse" for action in study_menu.actions())
     bookmark_action = next(action for action in study_menu.actions() if action.text() == "Bookmark This Verse…")
     bookmarks_action = next(action for action in study_menu.actions() if action.text() == "Bookmarks and Notes")
+    add_verse_action = next(action for action in study_menu.actions() if action.text() == "Add to Verse List")
+    verse_lists_action = next(action for action in study_menu.actions() if action.text() == "Verse Lists")
     study_action = next(action for action in study_menu.actions() if action.text() == "Study This Verse")
     assert bookmark_action.shortcut().toString() == "Ctrl+D"
     assert bookmarks_action.shortcut().toString() == "Ctrl+Shift+B"
+    assert add_verse_action.shortcut().isEmpty()
+    assert verse_lists_action.shortcut().toString() == "Ctrl+Shift+L"
     assert study_action.shortcut().toString() == "Ctrl+Alt+S"
     cross_references_action = next(
         action for action in study_menu.actions() if action.text() == "Cross References"
@@ -97,6 +107,7 @@ def test_study_menu_matches_default_dropdown_style(qapp):
         if not action.shortcut().isEmpty()
     ]
     assert shortcuts.count("Ctrl+Shift+X") == 1
+    assert shortcuts.count("Ctrl+Shift+L") == 1
 
     edit_menu = next(menu for menu in window.menuBar().findChildren(QMenu) if menu.title() == "&Edit")
     assert any(action.text() == "Copy Verse with Reference" for action in edit_menu.actions())

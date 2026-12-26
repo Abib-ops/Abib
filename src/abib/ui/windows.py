@@ -12,7 +12,7 @@ from typing import Any
 from PySide6.QtCore import Qt
 
 # noinspection PyPackageRequirements
-from PySide6.QtGui import QFont, QKeySequence
+from PySide6.QtGui import QFont, QKeySequence, QShortcut
 
 # noinspection PyPackageRequirements
 from PySide6.QtWidgets import (
@@ -76,7 +76,7 @@ class SecondaryWindow(NoZoomDialog):
         self.text_display.setReadOnly(True)
 
         # Keep references to QShortcut instances to satisfy Qt and linters
-        self._shortcuts = []
+        self._shortcuts: list[QShortcut] = []
 
         # Create keyboard shortcuts for font size changes
         self.create_font_shortcuts()
@@ -128,9 +128,7 @@ class SecondaryWindow(NoZoomDialog):
         decrease_shortcut = QKeySequence("Ctrl+-")
         self._shortcuts.append(self._make_shortcut(decrease_shortcut, self.decrease_font_size))
 
-    def _make_shortcut(self, seq: QKeySequence, slot):
-        # noinspection PyPackageRequirements
-        from PySide6.QtGui import QShortcut
+    def _make_shortcut(self, seq: QKeySequence, slot: Callable[[], object]) -> QShortcut:
         sc = QShortcut(seq, self)
         sc.activated.connect(slot)
         return sc
@@ -222,7 +220,7 @@ class SecondaryWindow(NoZoomDialog):
         """Updates the displayed content of the secondary window."""
         self.text_display.setPlainText(new_text)
 
-    def apply_theme(self, is_dark_mode: bool):
+    def apply_theme(self, is_dark_mode: bool) -> None:
         """Apply light or dark theme to the text_display widget."""
         if is_dark_mode:
             self.text_display.setStyleSheet(

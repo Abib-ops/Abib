@@ -34,7 +34,7 @@ class ConcordanceWindow(QWidget):
     def __init__(
         self,
         service: ConcordanceService,
-        parent=None,
+        parent: QWidget | None = None,
         settings_service: SettingsService | None = None,
     ) -> None:
         super().__init__(parent, Qt.WindowType.Window)
@@ -114,7 +114,7 @@ class ConcordanceWindow(QWidget):
         filter_text = self.filter_edit.text().strip()
         if " " in filter_text:
             phrase_entry = self._service.get_entry(filter_text)
-            entries = (phrase_entry,) if phrase_entry is not None else ()
+            entries: tuple[ConcordanceEntry, ...] = (phrase_entry,) if phrase_entry is not None else ()
         else:
             entries = self._service.matching_entries(filter_text)
 
@@ -178,21 +178,21 @@ class ConcordanceWindow(QWidget):
         except (RuntimeError, TypeError, ValueError, AttributeError):
             pass
 
-    def moveEvent(self, event):  # type: ignore[override]
+    def moveEvent(self, event):
         self._persist_geometry()
         try:
             return super().moveEvent(event)
         except (RuntimeError, AttributeError, TypeError):
             return None
 
-    def resizeEvent(self, event):  # type: ignore[override]
+    def resizeEvent(self, event):
         self._persist_geometry()
         try:
             return super().resizeEvent(event)
         except (RuntimeError, AttributeError, TypeError):
             return None
 
-    def closeEvent(self, event):  # type: ignore[override]
+    def closeEvent(self, event):
         self._persist_geometry()
         try:
             return super().closeEvent(event)

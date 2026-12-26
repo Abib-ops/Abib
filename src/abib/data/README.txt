@@ -10,6 +10,42 @@ ABIB README:
 
 Abib is on GitHub, https://github.com/Abib-ops/Abib/releases
 
+Abib v417.59
+
+- New feature: Verse Lists. You can now collect verses into named lists while
+  reading. Press A, choose Study → Add to Verse List, or right-click a verse in
+  the Bible text to add it to the current list. A text selection is added as
+  one range. The first addition creates a list named "My Verses".
+- The Verse Lists window (Study → Verse Lists or Ctrl+Shift+L) creates,
+  renames, deletes and switches lists. Verses keep the order you give them, or
+  can be sorted into Bible order, and opening one is recorded in Back/Forward
+  history. References such as "Rom 3:23-25, 28; 5:8", "John 3:36-4:2" or
+  "Psalm 23" can also be typed in.
+- Verse lists can be copied or printed with their verse text, and their
+  references can be edited in the Verse Lists window. Save As and Open File use
+  `.refs` files; older `.txt` lists are migrated automatically. Each list is
+  kept in the "Verse Lists" folder in your user settings folder, so resetting
+  general settings does not remove it. Help has a new Verse Lists section.
+- Maintenance: Removed unused type-checking suppressions and added explicit
+  annotations across the UI, services and tools. The expanded mypy and Pyright
+  checks now pass; related clean-ups cover the text reader, settings and Find
+  dialogs, navigation, highlighter, printing imports and search results. The
+  startup import and Windows platform check were also simplified.
+- Tools: Added types to Bible parsing state. The Bible comparison tool now
+  skips verses encountered before a book and chapter are identified.
+- Tests: Added coverage for verse lists, including reading back a reference to
+  every verse in the Bible. Corrected callback and test stand-in types.
+- Python: The development environment, and so the bundled Windows build, now
+  uses Python 3.15.3 (previously 3.15.2).
+- Dependencies: The lockfile refreshes idna 3.22, mypy 2.5.0, roman
+  5.3.post0, Ruff 0.17.8 and urllib3 2.8.1.
+- Package, lockfile, help text and Windows installer version information was
+  updated to v417.59.
+
+This release adds named verse lists for collecting, arranging, printing and
+sharing verses. It also improves type checking across the application and
+supporting tools, and moves to Python 3.15.3.
+
 Abib v417.58
 
 - Maintenance: Type-checking clean-ups across the application. Redundant

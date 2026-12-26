@@ -8,7 +8,7 @@
 import re
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, BinaryIO, cast
 
 # noinspection PyPackageRequirements
 from PySide6.QtCore import QCoreApplication, QEvent, QPoint, Qt, QTimer, Signal
@@ -92,19 +92,20 @@ class TextDocumentWindow(QDialog):
         super().__init__()
 
         # Externalised settings (instead of relying on globals)
+        self.settings_service: SettingsService
         if settings_service is not None:
-            self.settings_service: SettingsService = settings_service
+            self.settings_service = settings_service
         elif settings_path:
-            self.settings_service: SettingsService = SettingsService(filename=str(Path(settings_path).name))
+            self.settings_service = SettingsService(filename=str(Path(settings_path).name))
         else:
-            self.settings_service: SettingsService = SettingsService()
+            self.settings_service = SettingsService()
 
         self.settings: dict[str, Any] = self.settings_service.settings
         self.settings_path: str = str(self.settings_service.user_settings_path)
 
-        self.current_reference = None
-        self.current_file_stem = None
-        self._find_dlg: QDialog | None = None
+        self.current_reference: dict[str, Any] | None = None
+        self.current_file_stem: str | None = None
+        self._find_dlg: TextDocumentWindow._ReaderFindDialog | None = None
         self.setWindowTitle("Text Reader")
 
         # Load initial window geometry from SettingsService
@@ -117,15 +118,17 @@ class TextDocumentWindow(QDialog):
         self.bible_data = fcs.load_json_dict("bible_data.json")
 
         # Layout + editor
-        self.layout = QVBoxLayout()
-        self.setLayout(self.layout)
+        main_layout = QVBoxLayout()
+        self.setLayout(main_layout)
 
         # One-click: Reset scroll for this text
+        self.reset_scroll_btn: QPushButton | None = None
         try:
-            self.reset_scroll_btn = QPushButton("Reset scroll for this text")
-            self.reset_scroll_btn.setToolTip("Set the saved position for this text to the top (0) and scroll there")
-            self.reset_scroll_btn.clicked.connect(self.reset_scroll_for_current_text)
-            self.layout.addWidget(self.reset_scroll_btn)
+            reset_btn = QPushButton("Reset scroll for this text")
+            reset_btn.setToolTip("Set the saved position for this text to the top (0) and scroll there")
+            reset_btn.clicked.connect(self.reset_scroll_for_current_text)
+            main_layout.addWidget(reset_btn)
+            self.reset_scroll_btn = reset_btn
         except (ImportError, AttributeError, RuntimeError, TypeError):
             # If QPushButton is unavailable for any reason, skip the button gracefully
             self.reset_scroll_btn = None
@@ -157,7 +160,7 @@ class TextDocumentWindow(QDialog):
             pal.setColor(QPalette.ColorRole.Highlight, QColor("#cce8ff"))
             pal.setColor(QPalette.ColorRole.HighlightedText, QColor("#000000"))
             self.text_edit.setPalette(pal)
-        self.layout.addWidget(self.text_edit)
+        main_layout.addWidget(self.text_edit)
 
         # Keep references to QShortcut instances
         self._shortcuts: list[QShortcut] = []
@@ -182,31 +185,37 @@ class TextDocumentWindow(QDialog):
             self._save_debounce.timeout.connect(self._flush_pending_save)
         except (RuntimeError, AttributeError, TypeError):
             self._save_debounce = None  # type: ignore
-            self._pending_save_stem = None  # type: ignore
-            self._pending_save_value = None  # type: ignore
+            self._pending_save_stem = None
+            self._pending_save_value = None
 
         # --- Progress bar footer (hidden by default) ---
+        self._progress_container: QWidget | None = None
+        self._progress_label: QLabel | None = None
+        self._progress_bar: QProgressBar | None = None
         try:
-            self._progress_container = QWidget(self)
-            ph = QHBoxLayout(self._progress_container)
+            progress_container = QWidget(self)
+            ph = QHBoxLayout(progress_container)
             ph.setContentsMargins(8, 4, 8, 6)
             ph.setSpacing(8)
-            self._progress_label = QLabel("")
-            small_font = self._progress_label.font()
+            progress_label = QLabel("")
+            small_font = progress_label.font()
             try:
                 small_font.setPointSize(8)
             except (AttributeError, TypeError, RuntimeError):
                 pass
-            self._progress_label.setFont(small_font)
-            self._progress_bar = QProgressBar()
-            self._progress_bar.setMinimum(0)
-            self._progress_bar.setMaximum(100)
-            self._progress_bar.setValue(0)
-            self._progress_bar.setTextVisible(False)
-            ph.addWidget(self._progress_label)
-            ph.addWidget(self._progress_bar, 1)
-            self._progress_container.setVisible(False)
-            self.layout.addWidget(self._progress_container)
+            progress_label.setFont(small_font)
+            progress_bar = QProgressBar()
+            progress_bar.setMinimum(0)
+            progress_bar.setMaximum(100)
+            progress_bar.setValue(0)
+            progress_bar.setTextVisible(False)
+            ph.addWidget(progress_label)
+            ph.addWidget(progress_bar, 1)
+            progress_container.setVisible(False)
+            main_layout.addWidget(progress_container)
+            self._progress_container = progress_container
+            self._progress_label = progress_label
+            self._progress_bar = progress_bar
             # Animated pulse for the message (cycles dots …)
             # Optional because the fail-safe path below may set it to None
             self._progress_pulse: QTimer | None = QTimer(self)
@@ -249,14 +258,14 @@ class TextDocumentWindow(QDialog):
         self.text_edit.viewport().installEventFilter(self)
         self.text_edit.viewport().setAttribute(Qt.WidgetAttribute.WA_Hover, True)
 
-        self.popup_window = None
+        self.popup_window: QWidget | None = None
         # Initialise the popup helper so static analysers know this attribute exists
         # (actual instance may be created lazily where needed)
         self._popup_helper: SimpleScripturePopup | None = None
 
         # Lazy highlighting state
         self._all_references: list[dict[str, Any]] = []
-        self._ref_index: set[tuple] = set()
+        self._ref_index: set[tuple[int, int]] = set()
         self._lines: list[str] = []
         self._line_offsets: list[int] = []
         self._next_line_index: int = 0
@@ -304,7 +313,7 @@ class TextDocumentWindow(QDialog):
         self._auto_scroll_delay_timer.setInterval(600)
         self._auto_scroll_delay_timer.timeout.connect(self._start_auto_scroll)
 
-        self._scrolling_reference = None
+        self._scrolling_reference: dict[str, Any] | None = None
         self._last_mouse_char_pos = -1
 
         # Debounced hover handling to avoid heavy work on every mouse move
@@ -320,7 +329,7 @@ class TextDocumentWindow(QDialog):
 
         # Async file loading state
         self._load_timer: QTimer | None = None
-        self._load_fp = None
+        self._load_fp: BinaryIO | None = None
         self._load_total: int = 0
         self._load_read: int = 0
         self._load_chunks: list[bytes] = []
@@ -344,7 +353,6 @@ class TextDocumentWindow(QDialog):
 
         # ---- Lightweight Find dialog state and shortcuts ----
         # Use the concrete dialog type so static analysers know about `.edit`, `.build_flags`, etc.
-        self._find_dlg: TextDocumentWindow._ReaderFindDialog | None = None
         try:
             # Keyboard shortcuts within the reader window
             sc_find = QShortcut(QKeySequence.StandardKey.Find, self)
@@ -368,7 +376,7 @@ class TextDocumentWindow(QDialog):
             pass
 
     # -------- Reader font size controls (shortcuts + persistence) --------
-    def _make_shortcut(self, seq: QKeySequence, slot):
+    def _make_shortcut(self, seq: QKeySequence, slot: Callable[[], object]) -> QShortcut:
         """Create a QShortcut and keep a reference to avoid GC."""
         sc = QShortcut(seq, self)
         try:
@@ -492,27 +500,18 @@ class TextDocumentWindow(QDialog):
             # Legacy: a single int means scroll only
             if isinstance(entry, int):
                 return int(entry), None
-            # New format: list/tuple with at least 5 numbers
-            if isinstance(entry, (list, tuple)) and len(entry) >= 5:
+            if isinstance(entry, (list, tuple)) and len(entry) >= 1:
                 scroll_value: Any = entry[0]
+                scroll = int(scroll_value)
+                # Some partially migrated forms have fewer than 5 numbers: use the scroll only
+                if len(entry) < 5:
+                    return scroll, None
+                # New format: list/tuple with at least 5 numbers
                 x_value: Any = entry[1]
                 y_value: Any = entry[2]
                 w_value: Any = entry[3]
                 h_value: Any = entry[4]
-                scroll = int(scroll_value)
                 geom = self._safe_geometry_tuple(int(x_value), int(y_value), int(w_value), int(h_value))
-                return scroll, geom
-            # Some partially migrated forms: try to coerce the first value as scroll
-            if isinstance(entry, (list, tuple)) and len(entry) >= 1:
-                scroll_value: Any = entry[0]
-                scroll = int(scroll_value)
-                geom = None
-                if len(entry) >= 5:
-                    x_value: Any = entry[1]
-                    y_value: Any = entry[2]
-                    w_value: Any = entry[3]
-                    h_value: Any = entry[4]
-                    geom = self._safe_geometry_tuple(int(x_value), int(y_value), int(w_value), int(h_value))
                 return scroll, geom
         except (ValueError, TypeError, AttributeError):
             pass
@@ -967,7 +966,7 @@ class TextDocumentWindow(QDialog):
                 # If the attribute doesn't exist or isn't numeric, ignore safely
                 pass
 
-            if attempts <= 0 or getattr(try_place, "_post_checks", 0) <= 0:  # type: ignore[attr-defined]
+            if attempts <= 0 or getattr(try_place, "_post_checks", 0) <= 0:
                 finalize_upgrade_and_done()
             else:
                 QTimer.singleShot(interval_ms, try_place)
@@ -995,7 +994,7 @@ class TextDocumentWindow(QDialog):
                 # Bump a token so any stale timer run is ignored across file switches
                 try:
                     self._highlight_debounce_token += 1
-                    self._highlight_debounce_scheduled = self._highlight_debounce_token  # type: ignore
+                    self._highlight_debounce_scheduled = self._highlight_debounce_token
                 except (AttributeError, TypeError):
                     pass
                 try:
@@ -1706,12 +1705,13 @@ class TextDocumentWindow(QDialog):
                 self._load_timeout_slot = _step
                 lt_start.start()
 
-            if hasattr(self, 'file_selector'):
-                idx = self.file_selector.findText(stem)
-                if 0 <= idx != self.file_selector.currentIndex():
-                    self.file_selector.blockSignals(True)
-                    self.file_selector.setCurrentIndex(idx)
-                    self.file_selector.blockSignals(False)
+            file_selector = getattr(self, "file_selector", None)
+            if file_selector is not None:
+                idx = file_selector.findText(stem)
+                if 0 <= idx != file_selector.currentIndex():
+                    file_selector.blockSignals(True)
+                    file_selector.setCurrentIndex(idx)
+                    file_selector.blockSignals(False)
         except FileNotFoundError:
             self.text_edit.setPlainText("Error: File not found.")
             self._hide_progress()
@@ -1914,8 +1914,8 @@ class TextDocumentWindow(QDialog):
 
         # Ensure gzip/json are available
         try:
-            import gzip  # type: ignore
-            import json  # type: ignore
+            import gzip
+            import json
         except (ImportError, ModuleNotFoundError):
             return False
 
@@ -2446,7 +2446,7 @@ class TextDocumentWindow(QDialog):
         return fmt
 
     @staticmethod
-    def _make_extra_selection(cursor: QTextCursor):
+    def _make_extra_selection(cursor: QTextCursor) -> QTextEdit.ExtraSelection:
         sel = QTextEdit.ExtraSelection()
         sel.cursor = cursor
         fmt = TextDocumentWindow._make_highlight_format()
@@ -2584,7 +2584,7 @@ class TextDocumentWindow(QDialog):
                 self._all_references.sort(key=lambda r: r['abs_start'])
             self._refs_sorted = True
 
-    def _ref_at_position(self, pos: int):
+    def _ref_at_position(self, pos: int) -> dict[str, Any] | None:
         """Binary search for a reference covering the absolute document position.
         Returns the reference dict with keys including 'abs_start',
         'length', 'book', 'chapter', 'verse' or None.
@@ -2729,7 +2729,7 @@ class TextDocumentWindow(QDialog):
                 pass
         return super().eventFilter(obj, event)
 
-    def handle_hover(self, pos: QPoint):
+    def handle_hover(self, pos: QPoint) -> None:
         # Convert a stored mouse position to a cursor and document position
         cursor = self.text_edit.cursorForPosition(pos)
         position = cursor.position()
@@ -2806,24 +2806,25 @@ class TextDocumentWindow(QDialog):
         except (RuntimeError, AttributeError, TypeError, ValueError):
             # Fallback to the legacy widget path if helper fails
             is_dark = self.settings.get("theme", "Light") == "Dark"
-            self.popup_window = QWidget()
-            self.popup_window.setWindowFlags(Qt.WindowType.ToolTip | Qt.WindowType.FramelessWindowHint)
+            popup = QWidget()
+            popup.setWindowFlags(Qt.WindowType.ToolTip | Qt.WindowType.FramelessWindowHint)
             bg = "#121212" if is_dark else "#ffffff"
             border = "#2a5adf" if is_dark else "#2160FF"
             fg = "#f0f0f0" if is_dark else "#000000"
-            self.popup_window.setStyleSheet(f"background-color: {bg}; border: 2px solid {border};")
-            label = QLabel(scriptur, self.popup_window)
+            popup.setStyleSheet(f"background-color: {bg}; border: 2px solid {border};")
+            label = QLabel(scriptur, popup)
             label.setFont(self.text_edit.font())
             label.setWordWrap(True)
             label.setFixedWidth(self.text_edit.width())
             label.setStyleSheet(f"color: {fg}; border: none;")
             label.adjustSize()
-            layout = QVBoxLayout(self.popup_window)
+            layout = QVBoxLayout(popup)
             layout.setContentsMargins(0, 0, 0, 0)
             layout.addWidget(label)
-            self.popup_window.adjustSize()
+            popup.adjustSize()
+            self.popup_window = popup
             self._move_popup_to_cursor(pos, y_offset=60)
-            self.popup_window.show()
+            popup.show()
 
     def closePopup(self):
         # Prefer the shared helper

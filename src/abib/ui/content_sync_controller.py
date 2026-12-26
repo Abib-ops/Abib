@@ -104,7 +104,7 @@ class ContentSyncController:
                 logger.debug("Could not refresh Other Works text search service", exc_info=True)
 
     @staticmethod
-    def format_sync_summary(summary: dict) -> str:
+    def format_sync_summary(summary: dict[str, Any]) -> str:
         """Build a short status-bar message describing a content-sync result."""
         status = str(summary.get("status", "")) if isinstance(summary, dict) else ""
         if status == "offline":
@@ -130,7 +130,7 @@ class ContentSyncController:
         prefix = "Other Works updated" if status == "ok" else "Other Works partially updated"
         return f"{prefix}: {', '.join(parts)}."
 
-    def on_content_sync_finished(self, summary: dict) -> None:
+    def on_content_sync_finished(self, summary: dict[str, Any]) -> None:
         """Handle completion of a background content sync (menu or startup)."""
         win = self._win
         try:
@@ -359,7 +359,7 @@ class ContentSyncController:
         except (RuntimeError, AttributeError, TypeError, ValueError):
             logger.debug("Could not update download progress", exc_info=True)
 
-    def on_download_finished(self, _summary: dict) -> None:
+    def on_download_finished(self, _summary: dict[str, Any]) -> None:
         """GUI-thread slot: close the download progress bar when done."""
         dialog = self._download_progress_dialog
         if dialog is not None:
